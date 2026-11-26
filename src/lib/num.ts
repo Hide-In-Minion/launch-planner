@@ -17,9 +17,10 @@ export function interp(x: number, xp: ArrayLike<number>, fp: ArrayLike<number>):
     if (xp[mid] <= x) lo = mid
     else hi = mid
   }
-  const dx = xp[hi] - xp[lo]
-  if (dx === 0) return fp[hi]
-  return fp[lo] + ((fp[hi] - fp[lo]) * (x - xp[lo])) / dx
+  // Same operation order as numpy, so results agree to the last bit where possible.
+  const slope = (fp[hi] - fp[lo]) / (xp[hi] - xp[lo])
+  const y = slope * (x - xp[lo]) + fp[lo]
+  return Number.isNaN(y) ? slope * (x - xp[hi]) + fp[hi] : y
 }
 
 /** Trapezoidal integral of y over x (numpy.trapezoid). */
