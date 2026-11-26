@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Private designs: your own .ork files go here and are never committed
+tests/fixtures/ork/private/
+
+# Local tool settings
+.claude/
+.agents/
+*.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
