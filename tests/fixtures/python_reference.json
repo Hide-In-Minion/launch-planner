@@ -1,0 +1,1403 @@
+{
+ "3D printable nose cone and fins::Simulation 1": {
+  "apogee_m": 38.733,
+  "rail_exit_ms": 13.964746236998117,
+  "betas": [
+   0.8569195235414591
+  ],
+  "upwind_offset_m": 1.638,
+  "or_landing": [
+   -15.106,
+   -6.249e-05
+  ],
+  "full_landing": [
+   -14.637694148105274,
+   -6.872939626825794e-05
+  ],
+  "layer_landing": [
+   -16.267418274981928,
+   -5.9320000001096394e-05
+  ],
+  "full_descent_s": 9.086356754283319,
+  "stability_rail_exit_cal": 0.558,
+  "ejection_after_apogee_s": 0.6440000000000001
+ },
+ "3D printable nose cone and fins::Simulation 2": {
+  "apogee_m": 112.011,
+  "rail_exit_ms": 15.835182454359984,
+  "betas": [
+   0.8621949925598236
+  ],
+  "upwind_offset_m": 8.17,
+  "or_landing": [
+   -42.544,
+   0.0001216
+  ],
+  "full_landing": [
+   -42.639134129654394,
+   0.00011938538295783432
+  ],
+  "layer_landing": [
+   -43.6780621923074,
+   0.00013289999999682524
+  ],
+  "full_descent_s": 26.26282072031458,
+  "stability_rail_exit_cal": 0.55,
+  "ejection_after_apogee_s": -0.0519999999999996
+ },
+ "3D printable nose cone and fins::Simulation 3 - too short delay": {
+  "apogee_m": 243.099,
+  "rail_exit_ms": 16.28023170731707,
+  "betas": [
+   0.8661725924442042
+  ],
+  "upwind_offset_m": 17.758,
+  "or_landing": [
+   -94.906,
+   -0.000203
+  ],
+  "full_landing": [
+   -94.76338575774518,
+   -0.0002037183741671703
+  ],
+  "layer_landing": [
+   -94.67377029968443,
+   -0.00022330000000688445
+  ],
+  "full_descent_s": 56.52485179695634,
+  "stability_rail_exit_cal": 0.398,
+  "ejection_after_apogee_s": -0.5709999999999997
+ },
+ "3D printable nose cone and fins::Simulation 4": {
+  "apogee_m": 271.985,
+  "rail_exit_ms": 16.28108226210307,
+  "betas": [
+   0.8661402066329854
+  ],
+  "upwind_offset_m": 24.482,
+  "or_landing": [
+   -104.073,
+   0.004
+  ],
+  "full_landing": [
+   -100.5845207332441,
+   0.003999999999992401
+  ],
+  "layer_landing": [
+   -101.22018940593824,
+   0.003999999999992304
+  ],
+  "full_descent_s": 63.17652480747661,
+  "stability_rail_exit_cal": 0.431,
+  "ejection_after_apogee_s": -0.32399999999999984
+ },
+ "3D printable nose cone and fins::Simulation 5": {
+  "apogee_m": 272.559,
+  "rail_exit_ms": 16.28108226210307,
+  "betas": [
+   0.8661161330354943
+  ],
+  "upwind_offset_m": 27.766,
+  "or_landing": [
+   -91.888,
+   -0.002
+  ],
+  "full_landing": [
+   -91.08353881997081,
+   -0.0020000000000074095
+  ],
+  "layer_landing": [
+   -98.19811538639274,
+   -0.0020000000000077135
+  ],
+  "full_descent_s": 62.32289396401232,
+  "stability_rail_exit_cal": 0.443,
+  "ejection_after_apogee_s": 1.4169999999999998
+ },
+ "A simple model rocket::Simulation 1": {
+  "apogee_m": 50.59,
+  "rail_exit_ms": 15.244890540451365,
+  "betas": [
+   0.9238561779067865
+  ],
+  "upwind_offset_m": 3.382,
+  "or_landing": [
+   -20.406,
+   9.632e-05
+  ],
+  "full_landing": [
+   -19.56369456833036,
+   9.780226061100106e-05
+  ],
+  "layer_landing": [
+   -20.893967663889704,
+   8.40499999985135e-05
+  ],
+  "full_descent_s": 12.441756554587094,
+  "stability_rail_exit_cal": 2.223,
+  "ejection_after_apogee_s": 0.2490000000000001
+ },
+ "A simple model rocket::Simulation 2": {
+  "apogee_m": 135.071,
+  "rail_exit_ms": 17.509879345055328,
+  "betas": [
+   0.9262185957728934
+  ],
+  "upwind_offset_m": 13.346,
+  "or_landing": [
+   -52.221,
+   0.0001584
+  ],
+  "full_landing": [
+   -50.634943437274345,
+   0.0001620052247976393
+  ],
+  "layer_landing": [
+   -51.4200480947171,
+   0.00013899999999603422
+  ],
+  "full_descent_s": 32.70433104526607,
+  "stability_rail_exit_cal": 2.093,
+  "ejection_after_apogee_s": -0.23499999999999943
+ },
+ "A simple model rocket::Simulation 3 - too short delay": {
+  "apogee_m": 278.656,
+  "rail_exit_ms": 17.345930993532882,
+  "betas": [
+   0.9354052002058101
+  ],
+  "upwind_offset_m": 21.639,
+  "or_landing": [
+   -111.772,
+   -0.002
+  ],
+  "full_landing": [
+   -112.41828780729784,
+   -0.0020000000000080843
+  ],
+  "layer_landing": [
+   -112.17524179289987,
+   -0.002000000000008194
+  ],
+  "full_descent_s": 67.20270862962228,
+  "stability_rail_exit_cal": 1.831,
+  "ejection_after_apogee_s": -0.5589999999999993
+ },
+ "A simple model rocket::Simulation 4": {
+  "apogee_m": 316.583,
+  "rail_exit_ms": 17.34513959478022,
+  "betas": [
+   0.93538132340969
+  ],
+  "upwind_offset_m": 30.974,
+  "or_landing": [
+   -123.701,
+   -0.002
+  ],
+  "full_landing": [
+   -120.56777117959057,
+   -0.001000000000009187
+  ],
+  "layer_landing": [
+   -120.91330731347355,
+   -0.0010000000000093003
+  ],
+  "full_descent_s": 76.25069334919812,
+  "stability_rail_exit_cal": 1.754,
+  "ejection_after_apogee_s": -0.41299999999999937
+ },
+ "A simple model rocket::Simulation 5": {
+  "apogee_m": 319.748,
+  "rail_exit_ms": 17.345234024896268,
+  "betas": [
+   0.9353935220667269
+  ],
+  "upwind_offset_m": 33.517,
+  "or_landing": [
+   -114.164,
+   -0.0009487
+  ],
+  "full_landing": [
+   -113.82546759818253,
+   -0.0009265998268556948
+  ],
+  "layer_landing": [
+   -119.87848852015829,
+   -0.0007545000000093927
+  ],
+  "full_descent_s": 76.46186980530639,
+  "stability_rail_exit_cal": 1.797,
+  "ejection_after_apogee_s": 1.004999999999999
+ },
+ "ARC payload rocket::Simulation 1": {
+  "apogee_m": 451.358,
+  "rail_exit_ms": 19.336316816926363,
+  "betas": [
+   0.8766455238467598
+  ],
+  "upwind_offset_m": 13.938,
+  "or_landing": [
+   -189.001,
+   -0.004
+  ],
+  "full_landing": [
+   -184.7882003628262,
+   0.025031073848097263
+  ],
+  "layer_landing": [
+   -195.02534110031138,
+   0.004999999999987205
+  ],
+  "full_descent_s": 101.6566581370213,
+  "stability_rail_exit_cal": 1.74,
+  "ejection_after_apogee_s": 2.208
+ },
+ "Airstart timing::Simulation 1": {
+  "apogee_m": 1316.023,
+  "rail_exit_ms": 14.546488069906248,
+  "betas": [
+   0.022216864389461067,
+   0.6542768172137955
+  ],
+  "upwind_offset_m": 43.908,
+  "or_landing": [
+   -96.118,
+   0.024
+  ],
+  "full_landing": [
+   -96.84270162885123,
+   0.02999999999998975
+  ],
+  "layer_landing": [
+   -111.1422446902434,
+   0.029999999999990444
+  ],
+  "full_descent_s": 78.77532104251547,
+  "stability_rail_exit_cal": 1.249,
+  "ejection_after_apogee_s": null
+ },
+ "Airstart timing::Simulation 2": {
+  "apogee_m": 1289.023,
+  "rail_exit_ms": 9.004541911148365,
+  "betas": [
+   0.022215903700346405,
+   0.6542593352902404
+  ],
+  "upwind_offset_m": 86.397,
+  "or_landing": [
+   -40.877,
+   0.083
+  ],
+  "full_landing": [
+   -43.35210790364661,
+   0.11282148616815504
+  ],
+  "layer_landing": [
+   -66.76212558936518,
+   0.06899999999999139
+  ],
+  "full_descent_s": 77.95526757301599,
+  "stability_rail_exit_cal": 1.134,
+  "ejection_after_apogee_s": null
+ },
+ "Airstart timing::Simulation 3": {
+  "apogee_m": 1290.97,
+  "rail_exit_ms": 9.004541911148365,
+  "betas": [
+   0.022216857461311957,
+   0.6542159452291876
+  ],
+  "upwind_offset_m": 109.744,
+  "or_landing": [
+   -13.307,
+   0.117
+  ],
+  "full_landing": [
+   -15.33368423551034,
+   0.1372978157024923
+  ],
+  "layer_landing": [
+   -43.55086587745017,
+   0.09399999999999135
+  ],
+  "full_descent_s": 77.9528645078407,
+  "stability_rail_exit_cal": 1.118,
+  "ejection_after_apogee_s": null
+ },
+ "Airstart timing::Simulation 4": {
+  "apogee_m": 1297.757,
+  "rail_exit_ms": 9.004541911148365,
+  "betas": [
+   0.022216234113816687,
+   0.6542508133562284
+  ],
+  "upwind_offset_m": 121.636,
+  "or_landing": [
+   1.656,
+   0.14
+  ],
+  "full_landing": [
+   -0.3117935585484221,
+   0.1957630991559902
+  ],
+  "layer_landing": [
+   -32.134596139021106,
+   0.10999999999999134
+  ],
+  "full_descent_s": 78.1908389348379,
+  "stability_rail_exit_cal": 1.154,
+  "ejection_after_apogee_s": null
+ },
+ "Airstart timing::Simulation 5": {
+  "apogee_m": 1265.469,
+  "rail_exit_ms": 9.004541911148365,
+  "betas": [
+   0.022216014669125005,
+   0.65422380917236
+  ],
+  "upwind_offset_m": 150.133,
+  "or_landing": [
+   41.372,
+   0.188
+  ],
+  "full_landing": [
+   38.71703760090572,
+   0.22544994203913807
+  ],
+  "layer_landing": [
+   -1.3750426245122995,
+   0.1419999999999914
+  ],
+  "full_descent_s": 77.07116636156613,
+  "stability_rail_exit_cal": 1.136,
+  "ejection_after_apogee_s": null
+ },
+ "Base drag hack (short-wide)::Simulation 1": {
+  "apogee_m": 98.063,
+  "rail_exit_ms": 24.829132182140008,
+  "betas": [
+   0.8980624418933489
+  ],
+  "upwind_offset_m": 6.066,
+  "or_landing": [
+   -34.974,
+   0.0004007
+  ],
+  "full_landing": [
+   -34.708940253828096,
+   0.0009999999999974272
+  ],
+  "layer_landing": [
+   -40.308931788253894,
+   0.0009999999999971607
+  ],
+  "full_descent_s": 22.519302299867768,
+  "stability_rail_exit_cal": 1.063,
+  "ejection_after_apogee_s": 1.1840000000000002
+ },
+ "Base drag hack (short-wide)::Simulation 2": {
+  "apogee_m": 198.115,
+  "rail_exit_ms": 27.51377826311779,
+  "betas": [
+   0.9093425848797909
+  ],
+  "upwind_offset_m": 12.305,
+  "or_landing": [
+   -82.597,
+   0.001
+  ],
+  "full_landing": [
+   -81.90159636309797,
+   0.0039999999999943215
+  ],
+  "layer_landing": [
+   -81.74569278402015,
+   0.0039999999999942425
+  ],
+  "full_descent_s": 47.326128987759134,
+  "stability_rail_exit_cal": 1.03,
+  "ejection_after_apogee_s": -0.524
+ },
+ "Base drag hack (short-wide)::Simulation 3": {
+  "apogee_m": 314.512,
+  "rail_exit_ms": 29.423614954571217,
+  "betas": [
+   0.8938438503584191
+  ],
+  "upwind_offset_m": 21.946,
+  "or_landing": [
+   -125.7,
+   -0.017
+  ],
+  "full_landing": [
+   -125.52289109332419,
+   -0.01300000000001018
+  ],
+  "layer_landing": [
+   -125.67260686466146,
+   -0.013000000000009039
+  ],
+  "full_descent_s": 74.11836877662546,
+  "stability_rail_exit_cal": 1.012,
+  "ejection_after_apogee_s": -0.47500000000000053
+ },
+ "Chute release::Simulation 2": {
+  "apogee_m": 307.72,
+  "rail_exit_ms": 18.18269301253738,
+  "betas": [
+   0.08013419771234487,
+   0.7085609294598685
+  ],
+  "upwind_offset_m": 34.681,
+  "or_landing": [
+   -39.588,
+   0.011
+  ],
+  "full_landing": [
+   -39.559062201752106,
+   0.008999999999994407
+  ],
+  "layer_landing": [
+   -51.00498979433322,
+   0.00899999999999474
+  ],
+  "full_descent_s": 43.521981784967444,
+  "stability_rail_exit_cal": 4.882,
+  "ejection_after_apogee_s": 0.8260000000000005
+ },
+ "Chute release::Simulation 3": {
+  "apogee_m": 487.936,
+  "rail_exit_ms": 22.614466225314185,
+  "betas": [
+   0.08043172409575056,
+   0.711096468312641
+  ],
+  "upwind_offset_m": 41.932,
+  "or_landing": [
+   -48.961,
+   0.014
+  ],
+  "full_landing": [
+   -52.34694831616515,
+   0.012999999999992858
+  ],
+  "layer_landing": [
+   -68.98967779711026,
+   0.012999999999993206
+  ],
+  "full_descent_s": 55.61852341624351,
+  "stability_rail_exit_cal": 4.93,
+  "ejection_after_apogee_s": 1.846
+ },
+ "Clustered motors::Simulation 1": {
+  "apogee_m": 57.853,
+  "rail_exit_ms": 16.030308138189778,
+  "betas": [
+   0.45254885930236954
+  ],
+  "upwind_offset_m": 1.585,
+  "or_landing": [
+   -17.586,
+   0.0003349
+  ],
+  "full_landing": [
+   -16.815067977997263,
+   0.0003459708253259672
+  ],
+  "layer_landing": [
+   -17.841411105212593,
+   0.0002611999999988104
+  ],
+  "full_descent_s": 10.151451230701733,
+  "stability_rail_exit_cal": 0.978,
+  "ejection_after_apogee_s": 0.05799999999999983
+ },
+ "Clustered motors::Simulation 2": {
+  "apogee_m": 142.209,
+  "rail_exit_ms": 18.39823427688043,
+  "betas": [
+   0.4537993416287865
+  ],
+  "upwind_offset_m": 7.061,
+  "or_landing": [
+   -39.121,
+   -0.0007113
+  ],
+  "full_landing": [
+   -39.57437482592421,
+   -0.0007185267409703517
+  ],
+  "layer_landing": [
+   -40.6603887188932,
+   -0.000634100000002922
+  ],
+  "full_descent_s": 24.300728588103674,
+  "stability_rail_exit_cal": 0.922,
+  "ejection_after_apogee_s": -0.2859999999999996
+ },
+ "Clustered motors::Simulation 3 - too short delay": {
+  "apogee_m": 279.136,
+  "rail_exit_ms": 18.018714285714285,
+  "betas": [
+   0.45875357616910073
+  ],
+  "upwind_offset_m": 12.906,
+  "or_landing": [
+   -80.899,
+   -0.006
+  ],
+  "full_landing": [
+   -80.93075791084053,
+   -0.00600000000000564
+  ],
+  "layer_landing": [
+   -80.965999399068,
+   -0.006000000000005749
+  ],
+  "full_descent_s": 47.35958894665141,
+  "stability_rail_exit_cal": 0.696,
+  "ejection_after_apogee_s": -0.7769999999999992
+ },
+ "Clustered motors::Simulation 4": {
+  "apogee_m": 306.964,
+  "rail_exit_ms": 18.017849551643973,
+  "betas": [
+   0.4587434019447001
+  ],
+  "upwind_offset_m": 14.904,
+  "or_landing": [
+   -85.996,
+   -0.005
+  ],
+  "full_landing": [
+   -87.38460589109273,
+   -0.007325672125103916
+  ],
+  "layer_landing": [
+   -88.25650800670604,
+   -0.004000000000006318
+  ],
+  "full_descent_s": 52.015070993030704,
+  "stability_rail_exit_cal": 0.669,
+  "ejection_after_apogee_s": -0.4169999999999998
+ },
+ "Clustered motors::Simulation 5": {
+  "apogee_m": 307.264,
+  "rail_exit_ms": 18.01794807926492,
+  "betas": [
+   0.45876534601686203
+  ],
+  "upwind_offset_m": 18.262,
+  "or_landing": [
+   -78.596,
+   -0.009
+  ],
+  "full_landing": [
+   -79.64885373748089,
+   -0.008000000000006847
+  ],
+  "layer_landing": [
+   -85.00132245733236,
+   -0.008000000000006325
+  ],
+  "full_descent_s": 51.362813170840894,
+  "stability_rail_exit_cal": 0.665,
+  "ejection_after_apogee_s": 1.3999999999999995
+ },
+ "Deployable payload::Simulation 1": {
+  "apogee_m": 31.783,
+  "rail_exit_ms": 12.878269955892112,
+  "betas": [
+   1.026751989638241
+  ],
+  "upwind_offset_m": 2.475,
+  "or_landing": [
+   -12.012,
+   -1.327e-05
+  ],
+  "full_landing": [
+   -10.279171259335559,
+   -1.3413013744134318e-05
+  ],
+  "layer_landing": [
+   -13.610458366489754,
+   -1.0940000000984949e-05
+  ],
+  "full_descent_s": 7.877022226148356,
+  "stability_rail_exit_cal": 3.439,
+  "ejection_after_apogee_s": 0.863
+ },
+ "Deployable payload::Simulation 2": {
+  "apogee_m": 95.512,
+  "rail_exit_ms": 14.991675834195048,
+  "betas": [
+   1.0268033748332543
+  ],
+  "upwind_offset_m": 11.837,
+  "or_landing": [
+   -33.569,
+   -1.196e-05
+  ],
+  "full_landing": [
+   -34.298998973197044,
+   -1.3377746656883388e-05
+  ],
+  "layer_landing": [
+   -36.429164700404826,
+   -9.451000002955447e-06
+  ],
+  "full_descent_s": 24.435171194062068,
+  "stability_rail_exit_cal": 3.36,
+  "ejection_after_apogee_s": 0.30100000000000016
+ },
+ "Deployable payload::Simulation 3 - too short delay": {
+  "apogee_m": 231.182,
+  "rail_exit_ms": 15.329289912629072,
+  "betas": [
+   1.0268545611752844
+  ],
+  "upwind_offset_m": 24.439,
+  "or_landing": [
+   -90.963,
+   0.0004035
+  ],
+  "full_landing": [
+   -92.10464789595456,
+   0.0004025193790440027
+  ],
+  "layer_landing": [
+   -92.00992963187119,
+   0.00039499999999286953
+  ],
+  "full_descent_s": 58.508641173263904,
+  "stability_rail_exit_cal": 3.05,
+  "ejection_after_apogee_s": -0.5219999999999994
+ },
+ "Deployable payload::Simulation 4": {
+  "apogee_m": 262.499,
+  "rail_exit_ms": 15.329289912629072,
+  "betas": [
+   1.026862017926229
+  ],
+  "upwind_offset_m": 32.315,
+  "or_landing": [
+   -98.558,
+   0.0001096
+  ],
+  "full_landing": [
+   -99.21920649518049,
+   0.00010895997539245817
+  ],
+  "layer_landing": [
+   -99.81022936584745,
+   0.00011499999999190966
+  ],
+  "full_descent_s": 66.3648915420594,
+  "stability_rail_exit_cal": 3.078,
+  "ejection_after_apogee_s": -0.32200000000000006
+ },
+ "Deployable payload::Simulation 5": {
+  "apogee_m": 263.267,
+  "rail_exit_ms": 15.328479028864566,
+  "betas": [
+   1.02689220172535
+  ],
+  "upwind_offset_m": 38.379,
+  "or_landing": [
+   -83.099,
+   -0.0002968
+  ],
+  "full_landing": [
+   -82.97997463291014,
+   -0.0002843109004223361
+  ],
+  "layer_landing": [
+   -94.13278016925332,
+   -0.00023900000000811402
+  ],
+  "full_descent_s": 65.28583379579503,
+  "stability_rail_exit_cal": 3.022,
+  "ejection_after_apogee_s": 1.302999999999999
+ },
+ "Dual parachute deployment::Simulation 1": {
+  "apogee_m": 592.721,
+  "rail_exit_ms": 53.08649875015873,
+  "betas": [
+   0.029343813217422465,
+   0.9134098071151124
+  ],
+  "upwind_offset_m": 4.764,
+  "or_landing": [
+   -98.682,
+   -0.006
+  ],
+  "full_landing": [
+   -99.27208459621623,
+   0.0015682359456841131
+  ],
+  "layer_landing": [
+   -104.88701533358504,
+   0.000989599999993286
+  ],
+  "full_descent_s": 55.80582365312123,
+  "stability_rail_exit_cal": 3.758,
+  "ejection_after_apogee_s": null
+ },
+ "Dual parachute deployment::Simulation 2": {
+  "apogee_m": 697.16,
+  "rail_exit_ms": 29.178848788950877,
+  "betas": [
+   0.029458320642294856,
+   0.9170412649771266
+  ],
+  "upwind_offset_m": 29.275,
+  "or_landing": [
+   -75.965,
+   0.01
+  ],
+  "full_landing": [
+   -77.185373309985,
+   0.011999999999992402
+  ],
+  "layer_landing": [
+   -89.28442069056655,
+   0.011999999999992732
+  ],
+  "full_descent_s": 60.23946840915921,
+  "stability_rail_exit_cal": 3.324,
+  "ejection_after_apogee_s": null
+ },
+ "Dual parachute deployment::Simulation 3": {
+  "apogee_m": 2223.845,
+  "rail_exit_ms": 53.78328371923306,
+  "betas": [
+   0.026197021135223975,
+   0.8154072904082383
+  ],
+  "upwind_offset_m": 34.116,
+  "or_landing": [
+   -180.108,
+   -0.003
+  ],
+  "full_landing": [
+   -184.82680848681733,
+   0.020999999999984746
+  ],
+  "layer_landing": [
+   -192.82735643785134,
+   0.020999999999986096
+  ],
+  "full_descent_s": 114.72798470716812,
+  "stability_rail_exit_cal": 2.701,
+  "ejection_after_apogee_s": null
+ },
+ "Dual parachute deployment::Simulation 4": {
+  "apogee_m": 897.467,
+  "rail_exit_ms": 62.6730914755674,
+  "betas": [
+   0.028757635651289484,
+   0.895091486993441
+  ],
+  "upwind_offset_m": 3.2,
+  "or_landing": [
+   -122.161,
+   -0.011
+  ],
+  "full_landing": [
+   -125.71241476871374,
+   0.00018209154708038599
+  ],
+  "layer_landing": [
+   -130.2854013659836,
+   0.0002720999999918263
+  ],
+  "full_descent_s": 67.76303967611605,
+  "stability_rail_exit_cal": 3.768,
+  "ejection_after_apogee_s": null
+ },
+ "Dual parachute deployment::Simulation 5": {
+  "apogee_m": 1158.662,
+  "rail_exit_ms": 69.21631649240055,
+  "betas": [
+   0.027980946752562814,
+   0.8709017669208295
+  ],
+  "upwind_offset_m": 2.351,
+  "or_landing": [
+   -148.232,
+   -0.012
+  ],
+  "full_landing": [
+   -146.10255530173967,
+   0.0029999999999910853
+  ],
+  "layer_landing": [
+   -150.11304158202904,
+   0.002999999999990665
+  ],
+  "full_descent_s": 77.30457375189894,
+  "stability_rail_exit_cal": 3.5,
+  "ejection_after_apogee_s": null
+ },
+ "Dual parachute deployment::Simulation 6": {
+  "apogee_m": 226.185,
+  "rail_exit_ms": 18.902337879268423,
+  "betas": [
+   0.030700708095471457,
+   0.9557738973158525
+  ],
+  "upwind_offset_m": 18.756,
+  "or_landing": [
+   -48.426,
+   0.007
+  ],
+  "full_landing": [
+   -50.28892487116385,
+   0.003999999999995351
+  ],
+  "layer_landing": [
+   -61.90663413799878,
+   0.003999999999995058
+  ],
+  "full_descent_s": 41.30080593149024,
+  "stability_rail_exit_cal": 3.557,
+  "ejection_after_apogee_s": null
+ },
+ "Parallel booster staging::Simulation 1": {
+  "apogee_m": 1120.353,
+  "rail_exit_ms": 14.253297385192946,
+  "betas": [
+   0.5978399661821403
+  ],
+  "upwind_offset_m": 68.413,
+  "or_landing": [
+   -348.367,
+   0.012
+  ],
+  "full_landing": [
+   -349.961035255262,
+   0.034630414171599476
+  ],
+  "layer_landing": [
+   -353.385633127107,
+   0.02499999999997417
+  ],
+  "full_descent_s": 211.26718708871084,
+  "stability_rail_exit_cal": 1.434,
+  "ejection_after_apogee_s": -0.6590000000000007
+ },
+ "Parallel booster staging::Simulation 2": {
+  "apogee_m": 848.398,
+  "rail_exit_ms": 12.547727965523391,
+  "betas": [
+   0.5476767688663662
+  ],
+  "upwind_offset_m": 60.55,
+  "or_landing": [
+   -234.284,
+   0.013
+  ],
+  "full_landing": [
+   -235.46134322972833,
+   0.01999999999997918
+  ],
+  "layer_landing": [
+   -247.17684183071896,
+   0.019999999999981158
+  ],
+  "full_descent_s": 152.0694226626234,
+  "stability_rail_exit_cal": 1.822,
+  "ejection_after_apogee_s": 2.365
+ },
+ "Pods--airframes and winglets::Simulation 1": {
+  "apogee_m": 31.92,
+  "rail_exit_ms": 15.027814116648356,
+  "betas": [
+   0.8489404739820372
+  ],
+  "upwind_offset_m": 1.483,
+  "or_landing": [
+   -12.62,
+   -0.0002076
+  ],
+  "full_landing": [
+   -13.087128692312131,
+   0.00019329473288670976
+  ],
+  "layer_landing": [
+   -14.945673012614627,
+   0.00012459999999899402
+  ],
+  "full_descent_s": 7.490763807240746,
+  "stability_rail_exit_cal": 2.63,
+  "ejection_after_apogee_s": 0.6869999999999998
+ },
+ "Pods--airframes and winglets::Simulation 2": {
+  "apogee_m": 89.659,
+  "rail_exit_ms": 16.974371291647646,
+  "betas": [
+   0.8184414132499104
+  ],
+  "upwind_offset_m": 7.272,
+  "or_landing": [
+   -36.025,
+   -0.0002509
+  ],
+  "full_landing": [
+   -36.2009548413321,
+   0.0010783726513742323
+  ],
+  "layer_landing": [
+   -37.974665565414895,
+   0.0008346999999972294
+  ],
+  "full_descent_s": 20.523797796101782,
+  "stability_rail_exit_cal": 2.359,
+  "ejection_after_apogee_s": 0.476
+ },
+ "Pods--airframes and winglets::Simulation 3": {
+  "apogee_m": 197.528,
+  "rail_exit_ms": 17.36412992133584,
+  "betas": [
+   0.8221429723232072
+  ],
+  "upwind_offset_m": 22.294,
+  "or_landing": [
+   -73.322,
+   0.004
+  ],
+  "full_landing": [
+   -74.0618647498057,
+   0.005999999999993881
+  ],
+  "layer_landing": [
+   -77.35564050744426,
+   0.005999999999993899
+  ],
+  "full_descent_s": 44.79254864039638,
+  "stability_rail_exit_cal": 2.069,
+  "ejection_after_apogee_s": 0.6120000000000001
+ },
+ "Pods--airframes and winglets::Simulation 4": {
+  "apogee_m": 206.121,
+  "rail_exit_ms": 16.889535492100872,
+  "betas": [
+   0.8107424322936492
+  ],
+  "upwind_offset_m": 16.424,
+  "or_landing": [
+   -82.78,
+   0.001
+  ],
+  "full_landing": [
+   -80.99269467446928,
+   0.0029999999999938613
+  ],
+  "layer_landing": [
+   -86.81585662377836,
+   0.002999999999993679
+  ],
+  "full_descent_s": 45.6903211011148,
+  "stability_rail_exit_cal": 2.056,
+  "ejection_after_apogee_s": 1.133
+ },
+ "Pods--airframes and winglets::Simulation 5": {
+  "apogee_m": 244.023,
+  "rail_exit_ms": 19.394590433561063,
+  "betas": [
+   0.8118866847357528
+  ],
+  "upwind_offset_m": 20.222,
+  "or_landing": [
+   -97.432,
+   -0.001
+  ],
+  "full_landing": [
+   -98.70165076332793,
+   0.0019999999999925494
+  ],
+  "layer_landing": [
+   -101.97786002558416,
+   0.001999999999992518
+  ],
+  "full_descent_s": 54.721161162595585,
+  "stability_rail_exit_cal": 1.947,
+  "ejection_after_apogee_s": 0.8620000000000001
+ },
+ "Pods--powered with recovery deployment::Powered Pods with Recovery Devices": {
+  "apogee_m": 342.557,
+  "rail_exit_ms": 4.981872905598692,
+  "betas": [
+   0.7775218653554272
+  ],
+  "upwind_offset_m": 41.519,
+  "or_landing": [
+   -102.588,
+   0.012
+  ],
+  "full_landing": [
+   -99.88576760308558,
+   0.01499999999998999
+  ],
+  "layer_landing": [
+   -108.33572959636805,
+   0.014999999999990826
+  ],
+  "full_descent_s": 73.98417570987124,
+  "stability_rail_exit_cal": 1.204,
+  "ejection_after_apogee_s": -0.27700000000000014
+ },
+ "Pods--powered with recovery deployment::Unpowered Pods": {
+  "apogee_m": 289.616,
+  "rail_exit_ms": 15.408692503398719,
+  "betas": [
+   0.7775444830554931
+  ],
+  "upwind_offset_m": 33.354,
+  "or_landing": [
+   -85.561,
+   0.019
+  ],
+  "full_landing": [
+   -83.97031463502275,
+   0.01999999999999163
+  ],
+  "layer_landing": [
+   -93.5039516314485,
+   0.019999999999992222
+  ],
+  "full_descent_s": 62.04927253092397,
+  "stability_rail_exit_cal": 3.038,
+  "ejection_after_apogee_s": -0.07499999999999929
+ },
+ "Pods--powered with recovery deployment::Sustainer Only [Turn Off Booster]": {
+  "apogee_m": 129.581,
+  "rail_exit_ms": 17.827979230833964,
+  "betas": [
+   0.5741204286082408
+  ],
+  "upwind_offset_m": 13.382,
+  "or_landing": [
+   -31.104,
+   0.001
+  ],
+  "full_landing": [
+   -30.98728110896263,
+   0.001999999999997194
+  ],
+  "layer_landing": [
+   -35.57771507895535,
+   0.001999999999997002
+  ],
+  "full_descent_s": 24.312375752943723,
+  "stability_rail_exit_cal": 4.19,
+  "ejection_after_apogee_s": 1.3940000000000001
+ },
+ "Pods--powered with recovery deployment::BoosterOnly [Turn off Sustainer]": {
+  "apogee_m": 115.275,
+  "rail_exit_ms": 31.01525594969365,
+  "betas": [
+   0.7728995122879709
+  ],
+  "upwind_offset_m": 1.635,
+  "or_landing": [
+   -47.848,
+   -0.001
+  ],
+  "full_landing": [
+   -47.56042708333323,
+   0.00019392046874332994
+  ],
+  "layer_landing": [
+   -48.9174196084204,
+   0.00017459999999690454
+  ],
+  "full_descent_s": 25.41629129644496,
+  "stability_rail_exit_cal": 3.781,
+  "ejection_after_apogee_s": 0.1670000000000007
+ },
+ "Simulation extensions::No controlling": {
+  "apogee_m": 2462.535,
+  "rail_exit_ms": 15.138267001151505,
+  "betas": [
+   0.04589385735447268,
+   0.3327390811958313
+  ],
+  "upwind_offset_m": 247.096,
+  "or_landing": [
+   -20.734,
+   36.855
+  ],
+  "full_landing": [
+   -18.707328317590257,
+   37.00350835437806
+  ],
+  "layer_landing": [
+   -46.42688902297963,
+   32.033
+  ],
+  "full_descent_s": 147.72443014417323,
+  "stability_rail_exit_cal": 0.911,
+  "ejection_after_apogee_s": null
+ },
+ "Simulation extensions::Active roll control": {
+  "apogee_m": 2461.946,
+  "rail_exit_ms": 15.137961137066526,
+  "betas": [
+   0.04589402942707692,
+   0.3327439732482912
+  ],
+  "upwind_offset_m": 252.294,
+  "or_landing": [
+   -14.703,
+   32.238
+  ],
+  "full_landing": [
+   -12.860737971074853,
+   32.339124825405406
+  ],
+  "layer_landing": [
+   -41.17386499619476,
+   29.33
+  ],
+  "full_descent_s": 147.74099800767934,
+  "stability_rail_exit_cal": 0.889,
+  "ejection_after_apogee_s": null
+ },
+ "Simulation extensions::Roll control + air-start": {
+  "apogee_m": 2916.968,
+  "rail_exit_ms": 49.86789936223978,
+  "betas": [
+   0.04589307887666244,
+   0.332752635895255
+  ],
+  "upwind_offset_m": 166.161,
+  "or_landing": [
+   -147.465,
+   21.81
+  ],
+  "full_landing": [
+   -150.00085962460446,
+   21.879224435337157
+  ],
+  "layer_landing": [
+   -169.9691535557336,
+   19.829
+  ],
+  "full_descent_s": 169.02079926023998,
+  "stability_rail_exit_cal": 1.119,
+  "ejection_after_apogee_s": null
+ },
+ "Simulation scripting::No controlling": {
+  "apogee_m": 2465.451,
+  "rail_exit_ms": 15.137930604724618,
+  "betas": [
+   0.045893462803942936,
+   0.3327405798873676
+  ],
+  "upwind_offset_m": 206.894,
+  "or_landing": [
+   -65.333,
+   59.012
+  ],
+  "full_landing": [
+   -63.27396473670896,
+   59.27312428277114
+  ],
+  "layer_landing": [
+   -86.9011434583371,
+   51.321
+  ],
+  "full_descent_s": 147.87390089159473,
+  "stability_rail_exit_cal": 0.876,
+  "ejection_after_apogee_s": null
+ },
+ "Simulation scripting::Active roll control": {
+  "apogee_m": 2460.83,
+  "rail_exit_ms": 15.137900072382708,
+  "betas": [
+   0.04589457002206904,
+   0.3327587510383972
+  ],
+  "upwind_offset_m": 256.59,
+  "or_landing": [
+   -5.525,
+   74.237
+  ],
+  "full_landing": [
+   -8.77716196817111,
+   74.52983901655779
+  ],
+  "layer_landing": [
+   -36.77148238824831,
+   64.695
+  ],
+  "full_descent_s": 147.6992726968684,
+  "stability_rail_exit_cal": 0.875,
+  "ejection_after_apogee_s": null
+ },
+ "Simulation scripting::Roll control + air-start": {
+  "apogee_m": 2460.598,
+  "rail_exit_ms": 9.45163365269461,
+  "betas": [
+   0.04589304490689195,
+   0.33276524643109795
+  ],
+  "upwind_offset_m": 261.566,
+  "or_landing": [
+   -5.088,
+   76.453
+  ],
+  "full_landing": [
+   -3.247458642386564,
+   76.77809794049755
+  ],
+  "layer_landing": [
+   -31.771152924571027,
+   66.804
+  ],
+  "full_descent_s": 147.67409853713204,
+  "stability_rail_exit_cal": 0.631,
+  "ejection_after_apogee_s": null
+ },
+ "Three stage low power rocket::Simulation 1": {
+  "apogee_m": 268.347,
+  "rail_exit_ms": 11.084465868254469,
+  "betas": [
+   0.9253853449987077
+  ],
+  "upwind_offset_m": 69.475,
+  "or_landing": [
+   -57.201,
+   0.002
+  ],
+  "full_landing": [
+   -57.10561872592944,
+   0.001999999999992231
+  ],
+  "layer_landing": [
+   -58.72844906583555,
+   0.00199999999999215
+  ],
+  "full_descent_s": 64.45489727409803,
+  "stability_rail_exit_cal": 2.36,
+  "ejection_after_apogee_s": -1.7829999999999995
+ },
+ "Three stage low power rocket::Simulation 2": {
+  "apogee_m": 479.475,
+  "rail_exit_ms": 10.616320320828246,
+  "betas": [
+   0.9368934868769604
+  ],
+  "upwind_offset_m": 122.342,
+  "or_landing": [
+   -105.064,
+   0.006
+  ],
+  "full_landing": [
+   -106.41791674700059,
+   0.005999999999986295
+  ],
+  "layer_landing": [
+   -106.98380508426578,
+   0.005999999999985958
+  ],
+  "full_descent_s": 114.97624774222128,
+  "stability_rail_exit_cal": 2.336,
+  "ejection_after_apogee_s": -3.133
+ },
+ "Three stage low power rocket::Simulation 3": {
+  "apogee_m": 644.883,
+  "rail_exit_ms": 10.278485475874932,
+  "betas": [
+   0.936899793493303
+  ],
+  "upwind_offset_m": 242.681,
+  "or_landing": [
+   -52.787,
+   0.006
+  ],
+  "full_landing": [
+   -51.307396787966006,
+   0.004999999999981404
+  ],
+  "layer_landing": [
+   -64.5360393989327,
+   0.004999999999981188
+  ],
+  "full_descent_s": 153.93703374767324,
+  "stability_rail_exit_cal": 1.826,
+  "ejection_after_apogee_s": -3.1270000000000007
+ },
+ "Tube fin rocket::Simulation 1": {
+  "apogee_m": 282.234,
+  "rail_exit_ms": 18.453000439475925,
+  "betas": [
+   1.0556414658994226
+  ],
+  "upwind_offset_m": 9.022,
+  "or_landing": [
+   -125.657,
+   -0.002
+  ],
+  "full_landing": [
+   -127.93644863333077,
+   0.002999999999991711
+  ],
+  "layer_landing": [
+   -134.94606988674505,
+   0.002999999999991185
+  ],
+  "full_descent_s": 69.6181715644571,
+  "stability_rail_exit_cal": 1.294,
+  "ejection_after_apogee_s": 2.7170000000000005
+ },
+ "Two stage high power rocket::Simulation 1": {
+  "apogee_m": 674.979,
+  "rail_exit_ms": 19.85613497622578,
+  "betas": [
+   0.045338874872508934,
+   0.4534190909158901
+  ],
+  "upwind_offset_m": 56.455,
+  "or_landing": [
+   -35.764,
+   0.048
+  ],
+  "full_landing": [
+   -37.32883436322086,
+   0.050482456689211766
+  ],
+  "layer_landing": [
+   -49.14506921719416,
+   0.04299999999999351
+  ],
+  "full_descent_s": 53.67327205944239,
+  "stability_rail_exit_cal": 1.829,
+  "ejection_after_apogee_s": -9.556
+ },
+ "Two stage high power rocket::Simulation 2": {
+  "apogee_m": 1374.986,
+  "rail_exit_ms": 15.168590731802766,
+  "betas": [
+   0.043520847500984006,
+   0.43524492902417133
+  ],
+  "upwind_offset_m": 120.972,
+  "or_landing": [
+   -39.008,
+   -0.163
+  ],
+  "full_landing": [
+   -35.03276477345973,
+   -0.13456602333376283
+  ],
+  "layer_landing": [
+   -51.93059427062441,
+   -0.12300000000000974
+  ],
+  "full_descent_s": 87.41336380747906,
+  "stability_rail_exit_cal": 1.686,
+  "ejection_after_apogee_s": null
+ }
+}
