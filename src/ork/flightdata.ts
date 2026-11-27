@@ -175,10 +175,11 @@ export interface SimAnalysis {
   issues: Issue[]
 }
 
-function emptyAnalysis(sim: Simulation): SimAnalysis {
+/** An analysis with nothing measured yet (manual entry fills it in by hand). */
+export function blankAnalysis(simName: string, configId: string | null): SimAnalysis {
   return {
-    simName: sim.name,
-    configId: sim.conditions.configId,
+    simName,
+    configId,
     hasTimeSeries: false,
     apogeeM: null,
     apogeeTimeS: null,
@@ -265,7 +266,7 @@ const finiteOr0 = (v: number): number => (Number.isNaN(v) ? 0 : v === Infinity ?
 export function analyzeSimulation(design: RocketDesign, sim: Simulation): SimAnalysis {
   const where = `simulation[${sim.name}]`
   const s = sim.summary
-  const a = emptyAnalysis(sim)
+  const a = blankAnalysis(sim.name, sim.conditions.configId)
   a.railLengthM = sim.conditions.railLengthM
   a.launchAltitudeM = sim.conditions.launchAltitudeM ?? 0
   if (s) {
