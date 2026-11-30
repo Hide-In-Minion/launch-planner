@@ -227,7 +227,7 @@ export function checkWaiver(apogeeM: number | null, site: Site, t: Thresholds): 
 export function checkRailExit(p: Prediction | null, railName: string | null, t: Thresholds): CheckResult[] {
   const src = 'Common HPR guideline'
   if (!p || !p.rail || p.rail.velocityMs === null) {
-    const why = !p || !p.rail ? 'No rail selected.' : `Rail-exit speed unknown (${p.rail.method}).`
+    const why = !p ? 'No flight prediction (see Flight prediction).' : !p.rail ? 'No rail selected.' : `Rail-exit speed unknown (${p.rail.method}).`
     return [result('rail_exit', 'Rail exit speed', 'n/a', '–', why, src), result('rail_aoa', 'Rail-exit angle of attack', 'n/a', '–', why)]
   }
   const r = p.rail
@@ -323,7 +323,7 @@ export function checkMotorDelay(a: SimAnalysis | null, t: Thresholds): CheckResu
 }
 
 export function checkGroundHit(p: Prediction | null, t: Thresholds): CheckResult {
-  if (!p) return result('ground', 'Ground hit speed', 'n/a', '–', 'No prediction.')
+  if (!p) return result('ground', 'Ground hit speed', 'n/a', '–', 'No flight prediction (see Flight prediction).')
   const fps = msToFps(p.full.groundSpeedMs)
   // Every phase that opens during the descent is still open at touchdown; the last one lands.
   const active = activePhases(p.model.phases, p.apogee.altitudeM)
