@@ -1,10 +1,22 @@
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // GitHub Pages serves the site from https://<user>.github.io/launch-planner/
+/** Short commit of this build (GitHub Actions sets GITHUB_SHA; locally ask git). */
+function commit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    return 'dev'
+  }
+}
+
 export default defineConfig({
   base: '/launch-planner/',
+  define: { __APP_VERSION__: JSON.stringify(`${commit()}, ${new Date().toISOString().slice(0, 10)}`) },
   plugins: [
     react(),
     VitePWA({
@@ -27,6 +39,11 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // A new version takes over as soon as it has installed, and the page reloads into it
+        // (registerSW's autoUpdate). The plugin only sets these itself when it injects the
+        // registration script; this app registers in main.tsx, so they're set here.
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',

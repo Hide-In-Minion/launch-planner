@@ -52,6 +52,7 @@ export default function App() {
       <footer className="app-footer">
         Planning aid only. It does not replace the Range Safety Officer, the NAR/TRA safety codes, the site's waiver, or your own judgment at the pad. Your rockets, sites and flight log stay in this browser. Weather from the
         National Weather Service and Open-Meteo; imagery from Esri.
+        <div className="muted">Version {__APP_VERSION__}</div>
       </footer>
     </HashRouter>
   )
