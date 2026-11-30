@@ -5,7 +5,7 @@ import { crmrcSite } from '../sites/crmrc'
 
 export const db = new PlannerDB()
 
-/** On first run, add the CRMRC site (with its placeholders) so there's somewhere to plan. */
+/** On first run, add the CRMRC site so there's somewhere to plan. */
 export async function ensureDefaults(): Promise<void> {
   if ((await db.sites.count()) === 0) await db.sites.put({ ...crmrcSite(), updatedAt: nowIso() })
 }

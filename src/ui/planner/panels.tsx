@@ -2,16 +2,15 @@
 
 import { reasons, THRESHOLDS, type Thresholds } from '../../checks/checks'
 import { bearingDeg, compassPoint } from '../../lib/geo'
-import { mToFt, msToFps, msToMph } from '../../lib/units'
+import { cToF, mToFt, msToFps, msToMph } from '../../lib/units'
 import { WindProfile } from '../../lib/wind'
 import { activePhases, terminalVelocityMs } from '../../model/descent'
 import { DEFAULT_SPREADS } from '../../model/montecarlo'
 import { landingDistanceM, type HourPlan } from '../../planner/planner'
-import { conditionsAtmosphere } from '../../weather/conditions'
-import { observationCeilingM } from '../../weather/nws'
-import { Badge, Card, Check, NumberField, Progress, SelectField } from '../components'
-import { ago, dayLabel, fmtFt, fmtMph, fmtPct, fmtTime, fmtWind } from '../format'
-import type { FieldWind, Planner } from './usePlanner'
+import { conditionsAtmosphere, type HourlyConditions } from '../../weather/conditions'
+import { Badge, Card, Check, NumberField, Progress } from '../components'
+import { fmtFt, fmtMph, fmtPct, fmtTime, fmtWind } from '../format'
+import type { Planner } from './usePlanner'
 
 export function Verdict({ plan, tz, mcProgress }: { plan: HourPlan | null; tz: string; mcProgress: { done: number; total: number } | null }) {
   if (!plan) return null
@@ -72,7 +71,10 @@ export function Verdict({ plan, tz, mcProgress }: { plan: HourPlan | null; tz: s
   )
 }
 
-export function HourlyTable({ plans, selectedMs, tz, onSelect, progress }: { plans: HourPlan[]; selectedMs: number | null; tz: string; onSelect: (ms: number) => void; progress: { done: number; total: number } | null }) {
+/** Every hour of the chosen day: the weather, and the prediction once a rocket is picked. */
+export function HourlyTable({ hours, plans, selectedMs, tz, onSelect, progress }: { hours: HourlyConditions[]; plans: HourPlan[]; selectedMs: number | null; tz: string; onSelect: (ms: number) => void; progress: { done: number; total: number } | null }) {
+  const byTime = new Map(plans.map((p) => [p.conditions.timeMs, p]))
+  const rocket = plans.length > 0
   return (
     <>
       {progress && (
@@ -88,37 +90,39 @@ export function HourlyTable({ plans, selectedMs, tz, onSelect, progress }: { pla
               <th>Time</th>
               <th>Wind</th>
               <th className="num">Gust</th>
+              <th className="num">Temp</th>
               <th className="num">Sky</th>
-              <th className="num">Precip</th>
+              <th className="num">Rain</th>
               <th className="num">Ceiling</th>
-              <th className="num">Landing</th>
-              <th className="num">95% ellipse</th>
-              <th>Status</th>
+              {rocket && <th className="num">Landing</th>}
+              {rocket && <th className="num">95% ellipse</th>}
+              {rocket && <th>Status</th>}
             </tr>
           </thead>
           <tbody>
-            {plans.map((p) => {
-              const c = p.conditions
-              const d = p.dispersion?.result
-              const dist = landingDistanceM(p)
+            {hours.map((c) => {
+              const p = byTime.get(c.timeMs) ?? null
+              const d = p?.dispersion?.result
+              const dist = p ? landingDistanceM(p) : null
               return (
                 <tr key={c.timeMs} className={`clickable${c.timeMs === selectedMs ? ' selected' : ''}`} onClick={() => onSelect(c.timeMs)}>
                   <td>
                     {fmtTime(c.timeMs, tz)}
-                    {c.manual ? <span className="tag" style={{ marginLeft: 4 }}>field</span> : null}
+                    {c.manual ? <span className="tag" style={{ marginLeft: 4 }}>measured</span> : null}
                   </td>
                   <td>{fmtWind(c.surfaceWindMs, c.surfaceWindFromDeg)}</td>
                   <td className="num">{c.gustMs !== null ? msToMph(c.gustMs).toFixed(0) : '–'}</td>
+                  <td className="num">{c.temperatureC !== null ? `${cToF(c.temperatureC).toFixed(0)}°` : '–'}</td>
                   <td className="num">{fmtPct(c.skyCoverPct)}</td>
                   <td className="num">{fmtPct(c.precipPct)}</td>
                   <td className="num">{c.ceilingM !== null ? fmtFt(c.ceilingM) : c.cloudBaseM !== null ? `~${fmtFt(c.cloudBaseM)}` : '–'}</td>
-                  <td className="num">
-                    {dist !== null && p.prediction ? `${Math.round(mToFt(dist)).toLocaleString('en-US')} ft ${compassPoint(bearingDeg(p.prediction.full.landingEastM, p.prediction.full.landingNorthM))}` : '–'}
-                  </td>
-                  <td className="num">{d ? `${Math.round(2 * mToFt(d.ellipse.semiMajorM)).toLocaleString('en-US')} × ${Math.round(2 * mToFt(d.ellipse.semiMinorM)).toLocaleString('en-US')}` : '…'}</td>
-                  <td>
-                    <Badge status={p.gonogo.overall} />
-                  </td>
+                  {rocket && (
+                    <td className="num">
+                      {dist !== null && p?.prediction ? `${Math.round(mToFt(dist)).toLocaleString('en-US')} ft ${compassPoint(bearingDeg(p.prediction.full.landingEastM, p.prediction.full.landingNorthM))}` : '–'}
+                    </td>
+                  )}
+                  {rocket && <td className="num">{d ? `${Math.round(2 * mToFt(d.ellipse.semiMajorM)).toLocaleString('en-US')} × ${Math.round(2 * mToFt(d.ellipse.semiMinorM)).toLocaleString('en-US')}` : p ? '…' : '–'}</td>}
+                  {rocket && <td>{p ? <Badge status={p.gonogo.overall} /> : null}</td>}
                 </tr>
               )
             })}
@@ -226,87 +230,6 @@ export function DescentTable({ plan, elevationM }: { plan: HourPlan; elevationM:
   )
 }
 
-export function WeatherPanel({ pl }: { pl: Planner }) {
-  const { forecast, prefs, update, days, day, tz, site } = pl
-  const b = forecast.bundle
-  const obs = b?.observation ?? null
-  const field = prefs.field
-  const setField = (patch: Partial<FieldWind>) => update({ field: { ...field, ...patch } })
-  const fetchedAt = b ? Math.min(...[b.nwsFetchedAt, b.openMeteoFetchedAt].filter((x): x is number => x !== null)) : null
-  return (
-    <div className="stack">
-      <div className="row" style={{ alignItems: 'center' }}>
-        <div style={{ flex: '2 1 200px' }}>
-          {forecast.loading ? (
-            <small className="muted">Getting the forecast…</small>
-          ) : b ? (
-            <small className="muted">
-              NWS {b.nwsFetchedAt ? 'forecast' : 'unavailable'} + Open-Meteo winds aloft{fetchedAt ? `, fetched ${ago(fetchedAt)}` : ''}
-            </small>
-          ) : (
-            <small className="muted">No forecast loaded.</small>
-          )}
-        </div>
-        <button type="button" className="small" onClick={() => void pl.refresh(true)} disabled={forecast.loading} style={{ flex: '0 0 auto' }}>
-          Refresh
-        </button>
-      </div>
-      {b?.stale && <div className="notice">Offline: showing the forecast saved earlier. Check the wind at the field.</div>}
-      {b?.messages.filter((m) => !m.includes('no connection')).map((m) => (
-        <div key={m} className="notice info">
-          {m}
-        </div>
-      ))}
-      {forecast.error && <div className="notice error">{forecast.error}</div>}
-      {days.length > 0 && (
-        <div className="row">
-          <SelectField label="Day" value={day ?? ''} options={days.map((d) => ({ value: d, label: dayLabel(d, tz) }))} onChange={(v) => update({ day: v, hourMs: null })} />
-          <Check label="Daylight hours only" checked={prefs.daylightOnly} onChange={(v) => update({ daylightOnly: v })} />
-        </div>
-      )}
-      {obs && (
-        <div className="notice info">
-          <strong>Now at {obs.stationId}:</strong> {fmtWind(obs.windMs, obs.windFromDeg)}
-          {obs.gustMs !== null ? `, gusts ${fmtMph(obs.gustMs)}` : ''}
-          {observationCeilingM(obs) !== null ? `, ceiling ${fmtFt(observationCeilingM(obs))}` : ''}
-          {obs.timeMs ? ` (${ago(obs.timeMs)})` : ''}{' '}
-          {obs.windMs !== null && obs.windFromDeg !== null && (
-            <button
-              type="button"
-              className="small"
-              onClick={() =>
-                setField({ active: true, windMph: Math.round(msToMph(obs.windMs!)), fromDeg: Math.round(obs.windFromDeg!), magnetic: false, gustMph: obs.gustMs !== null ? Math.round(msToMph(obs.gustMs)) : null })
-              }
-            >
-              Use as field wind
-            </button>
-          )}
-        </div>
-      )}
-      <details open={field.active}>
-        <summary>Field wind (measured at the pad)</summary>
-        <div className="stack" style={{ marginTop: '0.5rem' }}>
-          <Check label="Use the wind I measured for the selected hour" checked={field.active} onChange={(v) => setField({ active: v })} />
-          <div className="row">
-            <NumberField label="Wind" unit="mph" value={field.windMph} min={0} onChange={(v) => setField({ windMph: v })} />
-            <NumberField label="From" unit="°" value={field.fromDeg} min={0} max={360} onChange={(v) => setField({ fromDeg: v })} />
-          </div>
-          <Check label={`Direction is from a compass (magnetic; declination ${site?.magneticDeclinationDeg ?? 0}°)`} checked={field.magnetic} onChange={(v) => setField({ magnetic: v })} />
-          <div className="row">
-            <NumberField label="Gusts" unit="mph" value={field.gustMph} min={0} onChange={(v) => setField({ gustMph: v })} />
-            <NumberField label="Temperature" unit="°F" value={field.temperatureF} onChange={(v) => setField({ temperatureF: v })} />
-          </div>
-          <div className="row">
-            <NumberField label="Cloud ceiling" unit="ft" value={field.ceilingFt} min={0} onChange={(v) => setField({ ceilingFt: v })} />
-            <NumberField label="Sky cover" unit="%" value={field.skyPct} min={0} max={100} onChange={(v) => setField({ skyPct: v })} />
-          </div>
-          <Check label="Blend into the forecast winds aloft (otherwise constant with height)" checked={field.blend} onChange={(v) => setField({ blend: v })} />
-        </div>
-      </details>
-    </div>
-  )
-}
-
 export function SettingsPanel({ pl }: { pl: Planner }) {
   const { prefs, update, thresholds, setThresholds } = pl
   const s = prefs.spreads
@@ -362,11 +285,11 @@ export function SettingsPanel({ pl }: { pl: Planner }) {
   )
 }
 
-/** Wind speed and direction with height for the selected hour, as a small table. */
-export function WindTable({ plan }: { plan: HourPlan }) {
-  const wp = plan.conditions.windProfile ? WindProfile.fromData(plan.conditions.windProfile) : null
+/** Wind speed and direction with height for the chosen hour, up to a little past `topM`. */
+export function WindTable({ conditions, topM }: { conditions: HourlyConditions; topM: number }) {
+  const wp = conditions.windProfile ? WindProfile.fromData(conditions.windProfile) : null
   if (!wp) return null
-  const top = Math.max(plan.prediction?.apogee.altitudeM ?? 1000, 300)
+  const top = Math.max(topM, 300)
   const heights = [10, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 4000].filter((h) => h <= top * 1.15 || h === 10)
   return (
     <div className="table-wrap">

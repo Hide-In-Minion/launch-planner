@@ -80,3 +80,13 @@ export function useDesign(v: VersionRow | null | undefined): DesignState {
   if (!v) return { design: null, error: null, loading: false }
   return state.key === key ? { design: state.design, error: state.error, loading: false } : { design: null, error: null, loading: true }
 }
+
+/** The current time, updated every `intervalMs` so hour-based choices move on by themselves. */
+export function useNow(intervalMs = 60_000): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), intervalMs)
+    return () => clearInterval(timer)
+  }, [intervalMs])
+  return now
+}

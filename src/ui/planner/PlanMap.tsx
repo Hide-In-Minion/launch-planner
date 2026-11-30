@@ -1,4 +1,4 @@
-/** The planning map: pad, apogee, descent track, landing, 95 % ellipse, landing cloud, hazards, wind. */
+/** The planning map: pad, apogee, descent track, landing, 95 % ellipse, landing cloud, wind. */
 
 import { CircleMarker, Polygon, Polyline, Tooltip } from 'react-leaflet'
 import { compassPoint, bearingDeg } from '../../lib/geo'
@@ -8,7 +8,7 @@ import type { HourPlan } from '../../planner/planner'
 import { siteFrame, type Pad, type Site } from '../../sites/site'
 import { BaseMap } from '../map/BaseMap'
 import { COLORS } from '../map/leaflet'
-import { FitTo, HazardShapes, WindArrow } from '../map/overlays'
+import { FitTo, WindArrow } from '../map/overlays'
 
 export function PlanMap({ site, pad, plan, showCloud }: { site: Site; pad: Pad; plan: HourPlan | null; showCloud: boolean }) {
   const frame = siteFrame(site, pad)
@@ -22,14 +22,6 @@ export function PlanMap({ site, pad, plan, showCloud }: { site: Site; pad: Pad; 
     const step = Math.max(1, Math.floor(d.result.runs / 600))
     for (let i = 0; i < d.result.runs; i += step) cloud.push(ll(d.result.east[i], d.result.north[i]))
   }
-  const status: Record<string, string> = {}
-  const labels: Record<string, string> = {}
-  for (const r of plan?.gonogo.results ?? []) {
-    if (r.key.startsWith('hazard:')) {
-      status[r.key.slice(7)] = r.status
-      labels[r.key.slice(7)] = r.value
-    }
-  }
   const landing = p ? ll(p.full.landingEastM, p.full.landingNorthM) : null
   const layerLanding = p ? ll(p.layer.landingEastM, p.layer.landingNorthM) : null
   const apogee = p ? ll(p.apogee.eastM, p.apogee.northM) : null
@@ -39,7 +31,6 @@ export function PlanMap({ site, pad, plan, showCloud }: { site: Site; pad: Pad; 
   return (
     <div className="map-wrap">
       <BaseMap center={[pad.lat, pad.lon]} zoom={15}>
-        <HazardShapes hazards={site.hazards} status={status} labels={labels} />
         {cloud.map((c, i) => (
           <CircleMarker key={i} center={c} radius={1.6} pathOptions={{ color: COLORS.cloud, weight: 0, fillOpacity: 0.75 }} interactive={false} />
         ))}

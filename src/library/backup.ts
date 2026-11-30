@@ -5,7 +5,7 @@
  * weather responses are left out (they're only a cache).
  */
 
-import type { FlightRow, PlannerDB, RocketRow, SettingRow, SiteRow, VersionRow } from './db'
+import { upgradeSite, type FlightRow, type PlannerDB, type RocketRow, type SettingRow, type SiteRow, type VersionRow } from './db'
 
 export const BACKUP_APP = 'launch-planner'
 export const BACKUP_FORMAT = 1
@@ -90,7 +90,7 @@ export async function importBackup(db: PlannerDB, data: unknown): Promise<Import
     await db.rockets.bulkAdd(b.rockets)
     await db.versions.bulkAdd(versions)
     await db.flights.bulkAdd(b.flights)
-    await db.sites.bulkAdd(b.sites)
+    await db.sites.bulkAdd(b.sites.map(upgradeSite))
     await db.settings.bulkAdd(b.settings)
   })
   return { rockets: b.rockets.length, versions: versions.length, flights: b.flights.length, sites: b.sites.length }

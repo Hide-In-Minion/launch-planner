@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { defaultThresholds } from '../../src/checks/checks'
-import { LocalFrame } from '../../src/lib/geo'
 import { mphToMs } from '../../src/lib/units'
 import { analyzeSimulation } from '../../src/ork/flightdata'
 import { designSimulation } from '../../src/ork/models'
@@ -41,7 +40,8 @@ describe('planner', () => {
     expect(plan.prediction!.apogee.upwindOffsetM).toBeGreaterThan(0)
     expect(['CAUTION', 'NO-GO']).toContain(plan.gonogo.overall)
     const keys = new Set(plan.gonogo.results.map((r) => r.key))
-    for (const k of ['wind', 'clouds', 'waiver', 'rail_exit', 'rail_aoa', 'ground', 'hazard:vt36']) expect(keys.has(k), k).toBe(true)
+    for (const k of ['wind', 'clouds', 'waiver', 'rail_exit', 'rail_aoa', 'ground']) expect(keys.has(k), k).toBe(true)
+    expect([...keys].some((k) => k.startsWith('hazard'))).toBe(false)
   })
 
   it('plans a window from the recorded forecast', () => {
@@ -74,26 +74,18 @@ describe('planner', () => {
     expect(plan.gonogo.results[0].key).toBe('prediction')
   })
 
-  it('rates hazards on the Monte Carlo ellipse once it has run', () => {
+  it('attaches the Monte Carlo landing area without changing the verdict', () => {
     const site = crmrcSite()
-    const pad = sitePad(site)
-    const frame = new LocalFrame(pad.lat, pad.lon)
-    const c = hourOf(10, 270)
-    const plan = planHour(selection, site, pad, site.rails[2], c, T)
-    // A road running north-south just beyond the predicted landing (east of the pad).
-    const x = plan.prediction!.full.landingEastM + 60
-    const [la, lo] = frame.toLatLon(x, -3000)
-    const [lb, lob] = frame.toLatLon(x, 3000)
-    site.hazards.find((h) => h.id === 'vt36')!.geometry = { type: 'LineString', coordinates: [[lo, la], [lob, lb]] }
-    const withRoad = planHour(selection, site, pad, site.rails[2], c, T)
-    const pointCheck = withRoad.gonogo.results.find((r) => r.key === 'hazard:vt36')!
-    expect(pointCheck.detail).toContain('Predicted landing is')
-    const input = dispersionInput(withRoad, site, 400, DEFAULT_SPREADS, 5)!
-    const [disp] = computeDispersion({ inputs: [input], site, pad })
-    const rated = withDispersion(withRoad, disp, selection, site, T)
-    const ellipseCheck = rated.gonogo.results.find((r) => r.key === 'hazard:vt36')!
-    expect(ellipseCheck.detail).toContain('95% landing ellipse')
-    expect(ellipseCheck.status).toBe('fail') // the ellipse reaches well inside 150 ft of the road
+    const plan = planHour(selection, site, sitePad(site), site.rails[2], hourOf(10, 270), T)
+    const input = dispersionInput(plan, site, 400, DEFAULT_SPREADS, 5)!
+    const [disp] = computeDispersion({ inputs: [input] })
+    const rated = withDispersion(plan, disp)
     expect(rated.dispersion!.result.runs).toBe(400)
+    expect(rated.gonogo).toBe(plan.gonogo)
+    // The most likely landing sits inside its own 95 % ellipse.
+    const e = disp.result.ellipse
+    const dx = plan.prediction!.full.landingEastM - e.centerEastM
+    const dy = plan.prediction!.full.landingNorthM - e.centerNorthM
+    expect(Math.hypot(dx, dy)).toBeLessThan(e.semiMajorM)
   })
 })

@@ -165,27 +165,26 @@ describe.skipIf(!HAVE_DRAGO)('rocket checks on the Drago 3 XL (private file)', (
 
   it('lists the reasons, failures first', () => {
     const a = analyses['L1 Flight']
-    const result = ck.evaluate({ conditions: cond({ windMph: 8 }), prediction: predictFor(d, a, 8), analysis: a, site: crmrcSite(), hazards: [], thresholds: T, railName: '8 ft rail' })
+    const result = ck.evaluate({ conditions: cond({ windMph: 8 }), prediction: predictFor(d, a, 8), analysis: a, site: crmrcSite(), thresholds: T, railName: '8 ft rail' })
     expect(result.overall).toBe('NO-GO')
     const statuses = byStatus(result.results)
     expect(statuses.ground).toBe('fail')
     expect(statuses.wind).toBe('pass')
     expect(statuses.deploy).toBe('warn')
-    expect(statuses.pad).toBe('warn')
+    expect('pad' in statuses).toBe(false) // no placeholder nag
     expect(ck.reasons(result)[0].startsWith('Ground hit speed')).toBe(true)
   })
 })
 
 describe('full evaluation', () => {
   it("runs every check on OpenRocket's dual-deploy example", async () => {
-    // The CRMRC placeholders keep it off GO.
     const d = await dual()
     const a = analyzeSimulation(d, designSimulation(d, 'Simulation 2')!)
-    const result = ck.evaluate({ conditions: cond({ windMph: 8 }), prediction: predictFor(d, a, 8, 10), analysis: a, site: crmrcSite(), hazards: [], thresholds: T, railName: '10 ft rail' })
+    const result = ck.evaluate({ conditions: cond({ windMph: 8 }), prediction: predictFor(d, a, 8, 10), analysis: a, site: crmrcSite(), thresholds: T, railName: '10 ft rail' })
     const statuses = byStatus(result.results)
     for (const key of ['wind', 'gust', 'clouds', 'visibility', 'precip', 'waiver', 'rail_exit', 'rail_aoa', 'stability', 'delay', 'ground']) expect(key in statuses, key).toBe(true)
+    expect(Object.keys(statuses).some((k) => k.startsWith('hazard') || k === 'pad')).toBe(false)
     expect(statuses.wind).toBe('pass')
-    expect(statuses.pad).toBe('warn')
-    expect(['CAUTION', 'NO-GO']).toContain(result.overall)
+    expect(result.overall).toBe(ck.overallStatus(result.results))
   })
 })

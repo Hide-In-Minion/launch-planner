@@ -22,6 +22,15 @@ export interface ForecastBundle {
   stale: boolean
 }
 
+/**
+ * How far ahead to ask Open-Meteo for: 16 days, its maximum. The NWS hourly forecast covers
+ * about 7 days; past that the hours come from Open-Meteo alone (surface and aloft).
+ */
+export const FORECAST_DAYS = 16
+
+/** How old a saved forecast may get before the planner fetches a new one (the cache's TTL). */
+export const REFRESH_MS = 15 * 60 * 1000
+
 export const hoursBetween = (b: ForecastBundle, startMs: number, endMs: number): HourlyConditions[] =>
   b.hours.filter((h) => h.timeMs >= startMs && h.timeMs <= endMs)
 
@@ -61,7 +70,7 @@ export async function fetchConditions(
   })()
   const omPart = (async () => {
     try {
-      const r = await getForecast(cache, lat, lon, elevationM, apogeeAglM, opts.days ?? 3, offline)
+      const r = await getForecast(cache, lat, lon, elevationM, apogeeAglM, opts.days ?? FORECAST_DAYS, offline)
       omHours = r.hours
       omFetched = r.fetched
     } catch (e) {

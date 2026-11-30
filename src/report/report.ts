@@ -75,7 +75,7 @@ export function buildReport(input: ReportInput, mapImage: string): jsPDF {
   const sub = (
     doc.splitTextToSize(
       pdfText(
-        `${site.name}, ${pad.name} (${pad.lat.toFixed(5)}, ${pad.lon.toFixed(5)})${pad.placeholder ? ' [placeholder location]' : ''}  ·  ${fmtTime(plan.conditions.timeMs, tz, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}${rail ? `  ·  ${rail.name}` : ''}`,
+        `${site.name}, ${pad.name} (${pad.lat.toFixed(5)}, ${pad.lon.toFixed(5)})  ·  ${fmtTime(plan.conditions.timeMs, tz, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}${rail ? `  ·  ${rail.name}` : ''}`,
       ),
       W - 2 * M - 112,
     ) as string[]

@@ -6,11 +6,12 @@ import { mToFt } from '../../lib/units'
 import { predictionRecord } from '../../library/flightlog'
 import { logFlight, versionLabel } from '../../library/library'
 import { configLabel, designConfig } from '../../ork/models'
-import { placeholderWarnings } from '../../sites/site'
 import { db } from '../appdb'
 import { Card, SelectField } from '../components'
 import { PlanMap } from '../planner/PlanMap'
-import { ChecksTable, DescentTable, HourlyTable, SettingsPanel, Verdict, WeatherPanel, WindTable } from '../planner/panels'
+import { ChecksTable, DescentTable, HourlyTable, SettingsPanel, Verdict, WindTable } from '../planner/panels'
+import { WeatherPanel } from '../planner/weather'
+import { RocketBasics } from '../planner/basics'
 import { usePlanner } from '../planner/usePlanner'
 
 export function PlannerPage() {
@@ -20,6 +21,7 @@ export function PlannerPage() {
   if (!pl.prefsLoaded || pl.rockets === undefined || pl.sites === undefined) return <p className="muted">Loading…</p>
 
   const { rockets, rocket, versions, version, sims, sim, site, pad, rail, selectedPlan, design } = pl
+  const selectedHour = pl.hours.find((h) => h.timeMs === pl.selectedMs) ?? null
   const flash = (msg: string) => {
     setToast(msg)
     setTimeout(() => setToast(null), 4000)
@@ -82,6 +84,7 @@ export function PlannerPage() {
                 />
               )}
               {sims.length > 0 && <SelectField label="Simulation (motor and conditions)" value={sim?.key ?? ''} options={sims.map((o) => ({ value: o.key, label: o.label, group: o.group }))} onChange={(v) => pl.update({ simKey: v })} />}
+              {pl.selection && <RocketBasics a={pl.selection.analysis} elevationM={site?.elevationM ?? 0} />}
               {pl.designLoading && <small className="muted">Reading the design…</small>}
               {pl.designError && <div className="notice error">{pl.designError}</div>}
               {pl.selectionError && (
@@ -111,11 +114,6 @@ export function PlannerPage() {
                     />
                   )}
                 </div>
-                {placeholderWarnings(site).map((w) => (
-                  <div key={w} className="notice">
-                    {w}. <Link to="/sites">Fix on the Sites page</Link>
-                  </div>
-                ))}
               </div>
             ) : (
               <p>
@@ -147,16 +145,16 @@ export function PlannerPage() {
               <Verdict plan={selectedPlan} tz={pl.tz} mcProgress={pl.mc.plan === selectedPlan || pl.mc.progress ? pl.mc.progress : null} />
             ) : (
               <p className="muted">
-                {!rockets.length ? 'Add a rocket to see a prediction.' : pl.forecast.loading ? 'Getting the forecast…' : 'No forecast hours. Enter the wind you measure in Field wind.'}
+                {!rockets.length ? 'Add a rocket to see a prediction.' : pl.forecast.loading ? 'Getting the forecast…' : 'No forecast hours yet. Type the wind you measure under Weather.'}
               </p>
             )}
             {pl.mc.error && <div className="notice error">Monte Carlo failed: {pl.mc.error}</div>}
           </Card>
           {site && pad && <PlanMap site={site} pad={pad} plan={selectedPlan} showCloud={pl.prefs.showCloud} />}
           <div style={{ height: '1rem' }} />
-          {pl.plans.length > 0 && (
+          {pl.hours.length > 0 && (
             <Card title="Hour by hour">
-              <HourlyTable plans={pl.plans} selectedMs={pl.selectedMs} tz={pl.tz} onSelect={(ms) => pl.update({ hourMs: ms })} progress={pl.hourlyProgress} />
+              <HourlyTable hours={pl.hours} plans={pl.plans} selectedMs={pl.selectedMs} tz={pl.tz} onSelect={(ms) => pl.update({ hourMs: ms })} progress={pl.hourlyProgress} />
             </Card>
           )}
           {selectedPlan && (
@@ -169,9 +167,9 @@ export function PlannerPage() {
               <DescentTable plan={selectedPlan} elevationM={site.elevationM} />
             </Card>
           )}
-          {selectedPlan && (
+          {selectedHour && (
             <Card title="Winds aloft">
-              <WindTable plan={selectedPlan} />
+              <WindTable conditions={selectedHour} topM={selectedPlan?.prediction?.apogee.altitudeM ?? 3048} />
             </Card>
           )}
           <Card>

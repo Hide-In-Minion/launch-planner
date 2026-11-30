@@ -9,7 +9,6 @@ import type { WeathercockModel } from '../model/weathercock'
 import type { SimAnalysis } from '../ork/flightdata'
 import type { RocketDesign } from '../ork/models'
 import { evaluate, type GoNoGo, type Thresholds } from '../checks/checks'
-import { hazardDistances, type EllipseHazard, type HazardDistance } from '../sites/hazards'
 import { siteFrame, type Pad, type Rail, type Site } from '../sites/site'
 import { conditionsAtmosphere, conditionsWind, type HourlyConditions } from '../weather/conditions'
 
@@ -25,8 +24,6 @@ export interface RocketSelection {
 export interface HourPlan {
   conditions: HourlyConditions
   prediction: Prediction | null
-  hazards: HazardDistance[]
-  ellipseHazards: EllipseHazard[] | null
   dispersion: Dispersion | null
   gonogo: GoNoGo
   pad: Pad
@@ -81,12 +78,9 @@ export function planHour(
       error = e instanceof Error ? e.message : String(e)
     }
   }
-  const hazards = prediction ? hazardDistances(site, pad, landingEastM(prediction), landingNorthM(prediction)) : []
   const plan: HourPlan = {
     conditions,
     prediction,
-    hazards,
-    ellipseHazards: null,
     dispersion: null,
     gonogo: { overall: 'NO-GO', results: [] },
     pad,
@@ -97,7 +91,7 @@ export function planHour(
     apogeeLon: null,
     error,
   }
-  plan.gonogo = evaluate({ conditions, prediction, analysis: sel.analysis, site, hazards, thresholds, railName: plan.railName, predictionError: error })
+  plan.gonogo = evaluate({ conditions, prediction, analysis: sel.analysis, site, thresholds, railName: plan.railName, predictionError: error })
   if (prediction) {
     const frame = siteFrame(site, pad)
     ;[plan.landingLat, plan.landingLon] = frame.toLatLon(landingEastM(prediction), landingNorthM(prediction))
@@ -134,22 +128,8 @@ export function dispersionInput(plan: HourPlan, site: Site, runs: number, spread
   }
 }
 
-/** Re-run the checks with the Monte Carlo landing ellipse rated against the hazards. */
-export function withDispersion(plan: HourPlan, dispersion: Dispersion, sel: RocketSelection, site: Site, thresholds: Thresholds): HourPlan {
-  const out: HourPlan = { ...plan, dispersion, ellipseHazards: dispersion.hazards }
-  out.gonogo = evaluate({
-    conditions: plan.conditions,
-    prediction: plan.prediction,
-    analysis: sel.analysis,
-    site,
-    hazards: plan.hazards,
-    ellipseHazards: dispersion.hazards,
-    thresholds,
-    railName: plan.railName,
-    predictionError: plan.error,
-  })
-  return out
-}
+/** The hour with its Monte Carlo landing area attached. */
+export const withDispersion = (plan: HourPlan, dispersion: Dispersion): HourPlan => ({ ...plan, dispersion })
 
 /** Best hour to fly: GO before CAUTION before NO-GO, then fewest cautions, then closest landing. */
 export function bestHourIndex(plans: HourPlan[]): number | null {

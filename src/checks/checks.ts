@@ -18,7 +18,6 @@ import { mToFt, mToMiles, msToFps, msToMph } from '../lib/units'
 import { activePhases } from '../model/descent'
 import type { Prediction } from '../model/predict'
 import type { SimAnalysis } from '../ork/flightdata'
-import type { EllipseHazard, HazardDistance } from '../sites/hazards'
 import { waiverCeilingAglM, type Site } from '../sites/site'
 import type { HourlyConditions } from '../weather/conditions'
 
@@ -332,43 +331,7 @@ export function checkGroundHit(p: Prediction | null, t: Thresholds): CheckResult
   return result('ground', 'Ground hit speed', higherIsWorse(fps, t.ground_warn_fps, t.ground_fail_fps), `${fps.toFixed(0)} ft/s`, `${fps.toFixed(0)} ft/s under ${under}.`, 'Planning default')
 }
 
-const pct = (f: number): string => (f > 0 && f < 0.005 ? '<1%' : `${Math.round(100 * f)}%`)
-
-/**
- * Hazards are rated on the 95 % landing ellipse when the Monte Carlo has run (its edge is
- * the conservative boundary of the landing area), otherwise on the predicted landing point.
- */
-export function checkHazards(points: HazardDistance[], ellipses: EllipseHazard[] | null = null): CheckResult[] {
-  return points.map((h) => {
-    const name = `Hazard: ${h.hazard.name}`
-    const key = `hazard:${h.hazard.id}`
-    const limits = `caution < ${fmtFt(h.hazard.warnM)}, no-go < ${fmtFt(h.hazard.failM)}`
-    if (h.distanceM === null) return result(key, name, 'n/a', 'not drawn', 'Not drawn yet; add it on the Sites page.', limits)
-    const point = h.inside ? 'inside it' : `${fmtFt(h.distanceM)} away`
-    const e = ellipses?.find((x) => x.hazard.id === h.hazard.id)
-    if (e && e.ellipseDistanceM !== null) {
-      const edge = e.overlaps ? 'overlaps it' : `comes within ${fmtFt(e.ellipseDistanceM)}`
-      let share = ''
-      if (e.fracFail !== null && e.fracWarn !== null) {
-        share = ` ${pct(e.fracFail)} of simulated landings fall inside the no-go margin, ${pct(e.fracWarn)} inside the caution margin.`
-      }
-      // The worse of the point and ellipse ratings counts.
-      const rank: Record<CheckStatus, number> = { 'n/a': 0, pass: 1, warn: 2, fail: 3 }
-      const status = rank[h.status] > rank[e.status] ? h.status : e.status
-      return result(
-        key,
-        name,
-        status,
-        e.overlaps ? 'overlaps' : fmtFt(e.ellipseDistanceM),
-        `The 95% landing ellipse ${edge}; the predicted landing is ${point} (${limits}).${share}`,
-        limits,
-      )
-    }
-    return result(key, name, h.status, h.inside ? 'inside' : fmtFt(h.distanceM), `Predicted landing is ${point} (${limits}).`, limits)
-  })
-}
-
-export function checkInputs(a: SimAnalysis | null, p: Prediction | null, site: Site): CheckResult[] {
+export function checkInputs(a: SimAnalysis | null, p: Prediction | null): CheckResult[] {
   const out: CheckResult[] = []
   if (a && a.issues.some((i) => i.message.startsWith('Out of date'))) {
     out.push(result('sim_outdated', 'Simulation data', 'warn', 'out of date', 'OpenRocket marked this sim out of date; re-run and save it.'))
@@ -378,11 +341,6 @@ export function checkInputs(a: SimAnalysis | null, p: Prediction | null, site: S
   }
   if (p) for (const note of p.apogee.notes) out.push(result('weathercock', 'Weathercocking', 'warn', 'check', note))
   if (a) for (const issue of a.issues) if (issue.message.includes('never deployed')) out.push(result('deploy', 'Recovery deployment', 'warn', 'check', issue.message))
-  for (const pad of site.pads) {
-    if (pad.placeholder) {
-      out.push(result('pad', 'Pad location', 'warn', 'placeholder', `'${pad.name}' coordinates are placeholders; landing positions on the map aren't real until you set them.`))
-    }
-  }
   return out
 }
 
@@ -391,8 +349,6 @@ export interface EvaluateArgs {
   prediction: Prediction | null
   analysis: SimAnalysis | null
   site: Site
-  hazards: HazardDistance[]
-  ellipseHazards?: EllipseHazard[] | null
   thresholds?: Thresholds
   railName?: string | null
   predictionError?: string | null
@@ -415,8 +371,7 @@ export function evaluate(args: EvaluateArgs): GoNoGo {
     checkStability(analysis, t),
     checkMotorDelay(analysis, t),
     checkGroundHit(prediction, t),
-    ...checkHazards(args.hazards, args.ellipseHazards ?? null),
-    ...checkInputs(analysis, prediction, site),
+    ...checkInputs(analysis, prediction),
   )
   return { overall: overallStatus(results), results }
 }

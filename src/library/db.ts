@@ -7,7 +7,8 @@
 
 import Dexie, { type EntityTable } from 'dexie'
 import type { Tuning } from '../model/predict'
-import type { Site } from '../sites/site'
+import { CRMRC_NOTES, OLD_CRMRC_NOTES } from '../sites/crmrc'
+import { cleanSite, type Site } from '../sites/site'
 import type { CachedResponse, ResponseStore } from '../weather/cache'
 import type { ActualRecord, PredictionRecord } from './flightlog'
 import type { Fills, ManualFlight, ManualRocket } from './manual'
@@ -81,15 +82,33 @@ export class PlannerDB extends Dexie {
 
   constructor(name = 'launch-planner') {
     super(name)
-    this.version(1).stores({
+    const stores = {
       rockets: '++id, &nameLower',
       versions: '++id, rocketId, sha256, [rocketId+versionNo]',
       flights: '++id, rocketId, versionId, plannedFor',
       sites: 'id',
       settings: 'key',
       weather: 'url',
-    })
+    }
+    this.version(1).stores(stores)
+    // Version 2 dropped landing-zone hazards and the "placeholder" flags from sites.
+    this.version(2)
+      .stores(stores)
+      .upgrade((tx) =>
+        tx
+          .table('sites')
+          .toCollection()
+          .modify((row: SiteRow, ref: { value: SiteRow }) => {
+            ref.value = upgradeSite(row)
+          }),
+      )
   }
+}
+
+/** A site row from an older version of the app, brought up to date. */
+export function upgradeSite(row: SiteRow): SiteRow {
+  const s = cleanSite(row)
+  return s.notes === OLD_CRMRC_NOTES ? { ...s, notes: CRMRC_NOTES } : s
 }
 
 export const nowIso = (): string => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')

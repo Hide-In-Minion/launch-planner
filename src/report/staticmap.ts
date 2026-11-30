@@ -14,7 +14,6 @@ import { compassPoint } from '../lib/geo'
 import { mToFt, msToMph } from '../lib/units'
 import { ellipseBoundary } from '../model/ellipse'
 import type { HourPlan } from '../planner/planner'
-import { localShapes } from '../sites/geometry'
 import { siteFrame, type Pad, type Site } from '../sites/site'
 
 const TILE = 256
@@ -54,8 +53,6 @@ function loadTile(url: string, timeoutMs: number): Promise<HTMLImageElement | nu
   })
 }
 
-const STATUS_COLOR: Record<string, string> = { pass: '#22c55e', warn: '#f59e0b', fail: '#ef4444', 'n/a': '#cbd5e1' }
-
 export async function renderStaticMap(site: Site, pad: Pad, plan: HourPlan, width = 900, height = 700): Promise<string> {
   const frame = siteFrame(site, pad)
   const ll = (e: number, n: number): [number, number] => frame.toLatLon(e, n)
@@ -94,45 +91,6 @@ export async function renderStaticMap(site: Site, pad: Pad, plan: HourPlan, widt
     }
   }
   await Promise.all(jobs)
-
-  // Hazards, coloured by status
-  const status: Record<string, string> = {}
-  for (const r of plan.gonogo.results) if (r.key.startsWith('hazard:')) status[r.key.slice(7)] = r.status
-  for (const h of site.hazards) {
-    if (!h.geometry) continue
-    const color = STATUS_COLOR[status[h.id] ?? 'n/a']
-    const shapes = localShapes(h.geometry, frame)
-    ctx.strokeStyle = color
-    ctx.fillStyle = `${color}33`
-    ctx.lineWidth = 4
-    const path = (line: [number, number][], close: boolean) => {
-      ctx.beginPath()
-      line.forEach(([e, n], i) => {
-        const [x, y] = px(...ll(e, n))
-        if (i) ctx.lineTo(x, y)
-        else ctx.moveTo(x, y)
-      })
-      if (close) ctx.closePath()
-    }
-    for (const line of shapes.lines) {
-      path(line, false)
-      ctx.stroke()
-    }
-    for (const rings of shapes.polygons) {
-      for (const r of rings) {
-        path(r, true)
-        ctx.fill()
-        ctx.stroke()
-      }
-    }
-    for (const [e, n] of shapes.points) {
-      const [x, y] = px(...ll(e, n))
-      ctx.beginPath()
-      ctx.arc(x, y, 7, 0, 2 * Math.PI)
-      ctx.fill()
-      ctx.stroke()
-    }
-  }
 
   // Monte Carlo cloud and the 95 % ellipse
   if (d) {

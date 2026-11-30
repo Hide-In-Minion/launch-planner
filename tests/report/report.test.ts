@@ -23,8 +23,8 @@ describe('PDF report', () => {
     const site = crmrcSite()
     const hours = [9, 10, 11].map((h, i) => manualConditions(Date.UTC(2026, 10, 28, h + 5), mphToMs(6 + 3 * i), 280))
     plans = planWindow(sel, site, sitePad(site), site.rails[2], hours, defaultThresholds())
-    const [disp] = computeDispersion({ inputs: [dispersionInput(plans[1], site, 300, DEFAULT_SPREADS)!], site, pad: sitePad(site) })
-    plans[1] = withDispersion(plans[1], disp, sel, site, defaultThresholds())
+    const [disp] = computeDispersion({ inputs: [dispersionInput(plans[1], site, 300, DEFAULT_SPREADS)!] })
+    plans[1] = withDispersion(plans[1], disp)
   })
 
   it('lays out one page with the verdict, numbers, checks and hours', () => {

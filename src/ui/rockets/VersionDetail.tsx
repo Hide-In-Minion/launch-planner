@@ -24,6 +24,7 @@ function SimsTable({ design, onPick, picked }: { design: RocketDesign; onPick: (
           <tr>
             <th>Simulation</th>
             <th>Motor config</th>
+            <th className="num">Weight</th>
             <th className="num">Apogee</th>
             <th className="num">Rail exit</th>
             <th className="num">Descent rates</th>
@@ -47,8 +48,9 @@ function SimsTable({ design, onPick, picked }: { design: RocketDesign; onPick: (
                   {s.status === 'outdated' ? <span className="tag">out of date</span> : null}
                 </td>
                 <td>{cfg ? configLabel(cfg) : '?'}</td>
+                <td className="num">{a.launchMassKg ? `${kgToLb(a.launchMassKg).toFixed(1)} lb` : '–'}</td>
                 <td className="num">{fmtFt(a.apogeeM)}</td>
-                <td className="num">{a.railExitVelocityMs ? `${msToFps(a.railExitVelocityMs).toFixed(0)} ft/s` : '–'}</td>
+                <td className="num">{(a.openrocket?.railExitVelocityMs ?? a.railExitVelocityMs) ? `${msToFps((a.openrocket?.railExitVelocityMs ?? a.railExitVelocityMs)!).toFixed(0)} ft/s` : '–'}</td>
                 <td className="num">{rates.length ? `${rates.join(' → ')} ft/s` : '–'}</td>
                 <td className="num">{a.groundHitVelocityMs ? `${msToFps(a.groundHitVelocityMs).toFixed(0)} ft/s` : '–'}</td>
                 <td className="num">{a.weathercock ? `${mPerMsToFtPerMph(offsetPerMs(a.weathercock)).toFixed(1)} ft/mph` : '–'}</td>

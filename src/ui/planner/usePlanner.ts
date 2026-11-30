@@ -13,13 +13,17 @@ import { configLabel, designConfig, simHasTimeSeries, type RocketDesign } from '
 import { dispersionInput, planWindow, withDispersion, type HourPlan, type RocketSelection } from '../../planner/planner'
 import { sitePad, type Pad, type Rail } from '../../sites/site'
 import { fetchConditions, WeatherCache, type ForecastBundle } from '../../weather'
-import { manualConditions, type HourlyConditions } from '../../weather/conditions'
+import { emptyConditions, manualConditions, type HourlyConditions } from '../../weather/conditions'
 import { levelsFor } from '../../weather/openmeteo'
 import { CancelledError, DispersionRunner } from '../../workers/dispersionClient'
 import { db } from '../appdb'
 import { dayKey, localHour } from '../format'
-import { useDesign, usePersistent } from '../hooks'
+import { useDesign, useNow, usePersistent } from '../hooks'
 
+/**
+ * What you measured at the pad. Each value left null keeps the forecast's, so the form can
+ * start out showing the forecast and you only change what's different.
+ */
 export interface FieldWind {
   active: boolean
   windMph: number | null
@@ -72,6 +76,42 @@ export const DEFAULT_PREFS: PlannerPrefs = {
 }
 
 const SEED = 20261127
+/** On a day other than today, start at this local hour (club launches are usually under way). */
+const DEFAULT_HOUR = 10
+/** How often the open page checks for a newer forecast (the saved one is reused for 15 min). */
+const CHECK_MS = 5 * 60 * 1000
+
+/** Same forecast as before (a refresh that came back from the cache)? Then nothing needs redoing. */
+function sameForecast(a: ForecastBundle | null, b: ForecastBundle): boolean {
+  return (
+    !!a &&
+    a.nwsFetchedAt === b.nwsFetchedAt &&
+    a.openMeteoFetchedAt === b.openMeteoFetchedAt &&
+    (a.observation?.timeMs ?? null) === (b.observation?.timeMs ?? null) &&
+    a.stale === b.stale &&
+    a.hours.length === b.hours.length
+  )
+}
+
+/** A field measurement applied to one forecast hour; values left blank keep the forecast's. */
+export function applyField(h: HourlyConditions | null, field: FieldWind, declinationDeg: number, timeMs: number): HourlyConditions | null {
+  const windMs = field.windMph !== null ? mphToMs(field.windMph) : (h?.surfaceWindMs ?? null)
+  const entered = field.fromDeg !== null ? (field.magnetic ? magneticToTrue(field.fromDeg, declinationDeg) : field.fromDeg) : null
+  const fromDeg = entered ?? h?.surfaceWindFromDeg ?? null
+  if (windMs === null || fromDeg === null) return null
+  const hasForecast = !!h && h.sources.length > 0
+  const c = manualConditions(timeMs, windMs, fromDeg, {
+    base: hasForecast ? h : null,
+    keepForecastShape: field.blend,
+    gustMs: field.gustMph !== null ? mphToMs(field.gustMph) : null,
+    temperatureC: field.temperatureF !== null ? fToC(field.temperatureF) : null,
+    ceilingM: field.ceilingFt !== null ? ftToM(field.ceilingFt) : null,
+    skyCoverPct: field.skyPct,
+  })
+  // A forecast gust below the wind you measured would understate the gusts.
+  if (field.gustMph === null && c.gustMs !== null && c.gustMs < windMs) c.gustMs = windMs
+  return c
+}
 
 export interface SimOption {
   key: string
@@ -172,17 +212,23 @@ export function usePlanner() {
   const apogeeM = sel.value?.analysis.apogeeM ?? 3048
   const levelsKey = site ? levelsFor(site.elevationM + apogeeM).join(',') : ''
   const fetchSeq = useRef(0)
+  /**
+   * Get the forecast. A copy saved less than 15 minutes ago is reused, so this is cheap to
+   * call often; `force` always goes to the network. A silent refresh shows no spinner and
+   * leaves the page alone when nothing new came back.
+   */
   const refresh = useCallback(
-    async (force = false) => {
+    async (force = false, silent = false) => {
       if (!site || !pad) return
       const seq = ++fetchSeq.current
-      setForecast((f) => ({ ...f, loading: true, error: null }))
+      if (!silent) setForecast((f) => ({ ...f, loading: true, error: null }))
       try {
         const c = force ? new WeatherCache(new DexieResponseStore(db), { ttlMs: 0 }) : cache
         const bundle = await fetchConditions(c, pad.lat, pad.lon, site.elevationM, apogeeM)
-        if (seq === fetchSeq.current) setForecast({ bundle, loading: false, error: null })
+        // A silent refresh can overtake a visible one, so it always clears the spinner.
+        if (seq === fetchSeq.current) setForecast((f) => (silent && sameForecast(f.bundle, bundle) ? (f.loading ? { ...f, loading: false } : f) : { bundle, loading: false, error: null }))
       } catch (e) {
-        if (seq === fetchSeq.current) setForecast({ bundle: null, loading: false, error: e instanceof Error ? e.message : String(e) })
+        if (seq === fetchSeq.current) setForecast((f) => (silent && f.bundle ? { ...f, loading: false } : { bundle: null, loading: false, error: e instanceof Error ? e.message : String(e) }))
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -191,55 +237,67 @@ export function usePlanner() {
   useEffect(() => {
     void refresh(false)
   }, [refresh])
+  // Keep it current while the page is open: look every few minutes (a new forecast is
+  // fetched once the saved one is 15 minutes old), and whenever the app comes back to the
+  // screen or back online.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === 'visible') void refresh(false, true)
+    }
+    const timer = setInterval(check, CHECK_MS)
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('online', check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('online', check)
+    }
+  }, [refresh])
 
-  // --- hours ------------------------------------------------------------------
+  // --- date and time -----------------------------------------------------------
   const tz = site?.timezone ?? 'America/New_York'
-  const nowMs = Date.now()
+  const nowMs = useNow()
+  const thisHour = Math.floor(nowMs / 3600e3) * 3600e3
   // Upcoming hours (from the start of the current hour), optionally daylight only (6 am to 8 pm at the site).
   const upcoming = useMemo(
     () =>
       (forecast.bundle?.hours ?? []).filter((h) => {
-        if (h.timeMs < Math.floor(nowMs / 3600e3) * 3600e3) return false
+        if (h.timeMs < thisHour) return false
         if (!prefs.daylightOnly) return true
         const lh = localHour(h.timeMs, tz)
         return lh >= 6 && lh <= 20
       }),
-    [forecast.bundle, prefs.daylightOnly, tz], // eslint-disable-line react-hooks/exhaustive-deps
+    [forecast.bundle, prefs.daylightOnly, tz, thisHour],
   )
   const days = useMemo(() => [...new Set(upcoming.map((h) => dayKey(h.timeMs, tz)))], [upcoming, tz])
   const day = prefs.day && days.includes(prefs.day) ? prefs.day : (days[0] ?? null)
   const dayHours = useMemo(() => upcoming.filter((h) => dayKey(h.timeMs, tz) === day), [upcoming, day, tz])
   const field = prefs.field
-  const thisHour = Math.floor(nowMs / 3600e3) * 3600e3
+  const fieldEntered = field.active && (field.windMph !== null || field.fromDeg !== null || field.gustMph !== null || field.temperatureF !== null || field.ceilingFt !== null || field.skyPct !== null)
   const baseHours: HourlyConditions[] = useMemo(() => {
     if (dayHours.length) return dayHours
-    if (field.active && field.windMph !== null && field.fromDeg !== null) return [manualConditions(thisHour, 0, 0)]
+    // No forecast at all (offline with nothing saved): the measured wind alone, for now.
+    if (field.active && field.windMph !== null && field.fromDeg !== null) return [emptyConditions(thisHour)]
     return []
   }, [dayHours, field.active, field.windMph, field.fromDeg, thisHour])
   const selectedMs = useMemo(() => {
     if (!baseHours.length) return null
     if (prefs.hourMs !== null && baseHours.some((h) => h.timeMs === prefs.hourMs)) return prefs.hourMs
     const now = baseHours.find((h) => h.timeMs === thisHour)
-    return (now ?? baseHours[0]).timeMs
-  }, [baseHours, prefs.hourMs, thisHour])
+    if (now) return now.timeMs
+    return (baseHours.find((h) => localHour(h.timeMs, tz) >= DEFAULT_HOUR) ?? baseHours[0]).timeMs
+  }, [baseHours, prefs.hourMs, thisHour, tz])
+  /** The forecast for the chosen hour, before any field measurement (what the form starts from). */
+  const selectedForecast = useMemo(() => baseHours.find((h) => h.timeMs === selectedMs && h.sources.length > 0) ?? null, [baseHours, selectedMs])
 
-  const fieldReady = field.active && field.windMph !== null && field.fromDeg !== null
   const hours: HourlyConditions[] = useMemo(() => {
-    if (!fieldReady || !site) return baseHours
-    return baseHours.map((h) => {
-      if (h.timeMs !== selectedMs) return h
-      const trueDeg = field.magnetic ? magneticToTrue(field.fromDeg!, site.magneticDeclinationDeg) : field.fromDeg!
-      const hasForecast = h.sources.length > 0
-      return manualConditions(h.timeMs, mphToMs(field.windMph!), trueDeg, {
-        base: hasForecast ? h : null,
-        keepForecastShape: field.blend,
-        gustMs: field.gustMph !== null ? mphToMs(field.gustMph) : null,
-        temperatureC: field.temperatureF !== null ? fToC(field.temperatureF) : null,
-        ceilingM: field.ceilingFt !== null ? ftToM(field.ceilingFt) : null,
-        skyCoverPct: field.skyPct,
-      })
+    if (!fieldEntered || !site) return baseHours.filter((h) => h.sources.length > 0)
+    return baseHours.flatMap((h) => {
+      if (h.timeMs !== selectedMs) return [h]
+      const c = applyField(h.sources.length ? h : null, field, site.magneticDeclinationDeg, h.timeMs)
+      return c ? [c] : []
     })
-  }, [baseHours, fieldReady, field, selectedMs, site])
+  }, [baseHours, fieldEntered, field, selectedMs, site])
 
   // --- predictions -------------------------------------------------------------
   const plans: HourPlan[] = useMemo(() => {
@@ -270,7 +328,7 @@ export function usePlanner() {
     const timer = setTimeout(() => {
       setMc({ plan: basePlan, result: null, progress: { done: 0, total: input.runs ?? 0 }, error: null })
       selRunner
-        .run({ inputs: [input], site, pad }, (done, total) => setMc((m) => (m.plan === basePlan ? { ...m, progress: { done, total } } : m)))
+        .run({ inputs: [input] }, (done, total) => setMc((m) => (m.plan === basePlan ? { ...m, progress: { done, total } } : m)))
         .then(([d]) => setMc((m) => (m.plan === basePlan ? { plan: basePlan, result: d, progress: null, error: null } : m)))
         .catch((e) => {
           if (!(e instanceof CancelledError)) setMc((m) => (m.plan === basePlan ? { ...m, progress: null, error: e instanceof Error ? e.message : String(e) } : m))
@@ -287,7 +345,7 @@ export function usePlanner() {
     const timer = setTimeout(() => {
       setHourly({ plans, results: new Map(), progress: { done: 0, total: 1 } })
       hourRunner
-        .run({ inputs: indexed.map((x) => x.input!), site, pad }, (done, total) => setHourly((h) => (h.plans === plans ? { ...h, progress: { done, total } } : h)))
+        .run({ inputs: indexed.map((x) => x.input!) }, (done, total) => setHourly((h) => (h.plans === plans ? { ...h, progress: { done, total } } : h)))
         .then((out) => setHourly((h) => (h.plans === plans ? { plans, results: new Map(indexed.map((x, i) => [x.p, out[i]])), progress: null } : h)))
         .catch((e) => {
           if (!(e instanceof CancelledError)) setHourly((h) => (h.plans === plans ? { ...h, progress: null } : h))
@@ -306,9 +364,9 @@ export function usePlanner() {
 
   const selectedPlan: HourPlan | null = useMemo(() => {
     if (!basePlan || !sel.value || !site) return basePlan
-    if (mc.plan === basePlan && mc.result) return withDispersion(basePlan, mc.result, sel.value, site, thresholds)
+    if (mc.plan === basePlan && mc.result) return withDispersion(basePlan, mc.result)
     const h = hourly.results.get(basePlan)
-    return h ? withDispersion(basePlan, h, sel.value, site, thresholds) : basePlan
+    return h ? withDispersion(basePlan, h) : basePlan
   }, [basePlan, mc, hourly, sel.value, site, thresholds])
 
   const tablePlans: HourPlan[] = useMemo(
@@ -316,7 +374,7 @@ export function usePlanner() {
       plans.map((p) => {
         if (p === basePlan && selectedPlan) return selectedPlan
         const d = hourly.results.get(p)
-        return d && sel.value && site ? withDispersion(p, d, sel.value, site, thresholds) : p
+        return d ? withDispersion(p, d) : p
       }),
     [plans, basePlan, selectedPlan, hourly, sel.value, site, thresholds],
   )
@@ -346,9 +404,12 @@ export function usePlanner() {
     refresh,
     days,
     day,
+    dayHours: baseHours,
     tz,
     hours,
     selectedMs,
+    selectedForecast,
+    fieldEntered,
     plans: tablePlans,
     selectedPlan,
     mc,

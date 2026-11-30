@@ -1,12 +1,10 @@
-/** Map overlays: fitting the view, picking a point, hazards, the wind arrow. */
+/** Map overlays: fitting the view, picking a point, the wind arrow. */
 
-import type { Geometry } from 'geojson'
 import { useEffect } from 'react'
-import { GeoJSON, Tooltip, useMap, useMapEvents } from 'react-leaflet'
+import { useMap, useMapEvents } from 'react-leaflet'
 import { compassPoint } from '../../lib/geo'
 import { msToMph } from '../../lib/units'
-import type { Hazard } from '../../sites/site'
-import { L, statusColor } from './leaflet'
+import { L } from './leaflet'
 
 /** Fit the map to some points whenever `fitKey` changes. */
 export function FitTo({ points, fitKey, maxZoom = 17 }: { points: [number, number][]; fitKey: string; maxZoom?: number }) {
@@ -28,34 +26,6 @@ export function ClickToPick({ active, onPick }: { active: boolean; onPick: (lat:
     },
   })
   return null
-}
-
-const geometryKey = (g: Geometry) => JSON.stringify(g).length + ':' + JSON.stringify(g).slice(0, 64)
-
-/** Drawn hazards, coloured by their check status. */
-export function HazardShapes({ hazards, status, labels }: { hazards: Hazard[]; status?: Record<string, string>; labels?: Record<string, string> }) {
-  return (
-    <>
-      {hazards
-        .filter((h) => h.geometry)
-        .map((h) => {
-          const color = statusColor(status?.[h.id] ?? 'n/a')
-          return (
-            <GeoJSON
-              key={`${h.id}:${geometryKey(h.geometry!)}:${color}`}
-              data={h.geometry!}
-              style={() => ({ color, weight: 3, fillColor: color, fillOpacity: 0.18 })}
-              pointToLayer={(_f, latlng) => L.circleMarker(latlng, { radius: 7, color, weight: 3, fillOpacity: 0.6 })}
-            >
-              <Tooltip sticky>
-                {h.name}
-                {labels?.[h.id] ? ` — ${labels[h.id]}` : ''}
-              </Tooltip>
-            </GeoJSON>
-          )
-        })}
-    </>
-  )
 }
 
 /** Surface wind: an arrow pointing the way the wind blows, with speed and direction. */
