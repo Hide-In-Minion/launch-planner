@@ -18,19 +18,26 @@ Streamlit). The physics is a line-by-line port and gives the same numbers.
 ## What it does
 
 - **OpenRocket import**: reads `.ork` files in every container OpenRocket has used (zip,
-  gzip, plain XML). Extracts motors and per-configuration ignition, parachutes and
-  streamers with per-configuration deployment, mass overrides, and every saved simulation
-  with its full time series. Missing fields are flagged, and you can fill them in.
+  gzip, plain XML), including files saved by OpenRocket 26.x, which names its data columns
+  differently. Extracts motors and per-configuration ignition, parachutes and streamers with
+  per-configuration deployment, mass overrides, and every saved simulation with its full time
+  series. The Planner shows each sim's basic numbers the way OpenRocket reports them: weight
+  on the pad, speed off the rail, apogee, top speed, stability, motor delay, descent rates and
+  ground-hit speed.
 - **Measured from your sims**: descent rate under each recovery device (from the sim's
   own drag), rail-exit speed for any rail length, stability over the boost, ejection timing,
   and weathercocking calibrated from the apogee's upwind offset. With no usable sim, rates
-  are estimated from chute size, Cd and mass.
+  are worked out from OpenRocket's summary numbers (its ground-hit speed and the chute sizes
+  give the weight under the chutes), so a file saved without the time series still works.
 - **Rocket library**: keeps the original `.ork` files with version history. A file with a
   matching rocket name offers to become its next version, and versions can be compared side
   by side. Rockets can also be entered by hand.
-- **Weather**: NWS hourly forecast for the surface, Open-Meteo pressure levels for the winds
-  aloft up past apogee, the nearest station's current observation, and a field-measured wind
-  (compass or true) that blends into the forecast near the ground.
+- **Weather**: loaded on its own for the date and time you pick, up to 16 days ahead, and
+  kept up to date while the app is open (a new forecast every 15 minutes). NWS hourly
+  forecast for the surface (about 7 days), Open-Meteo pressure levels for the winds
+  aloft up past apogee (and the surface past the NWS's 7 days), and the nearest station's
+  current observation. The forecast fills in the weather form; type over any value you
+  measure at the pad (wind, direction by compass or true, gusts, temperature, ceiling, sky).
 - **Prediction**: rail-exit angle of attack, weathercocking, and the descent. The full
   point-mass model is the default, with the layer model alongside for comparison.
 - **Monte Carlo**: 1,000 runs that vary wind speed (±25%), direction (±20°) and descent
@@ -39,15 +46,15 @@ Streamlit). The physics is a line-by-line port and gives the same numbers.
 - **Checks**: surface wind (no-go above 20 mph) with gusts shown separately, clouds vs.
   apogee (FAR 101.25), visibility, precipitation and thunder, waiver, rail exit (≥ 52 ft/s)
   and angle of attack, stability in calibers and % of length, motor delay vs. apogee, ground
-  hit speed, and the distance from the 95% ellipse to every hazard. The result is
+  hit speed. The result is
   **GO / CAUTION / NO-GO** with reasons. Thresholds are editable, and each one names its
   source.
 - **Map**: Esri satellite imagery showing the pad, apogee, descent track, most likely landing,
-  the simulated landings, the 95% ellipse, hazards coloured by status, a wind arrow and a
+  the simulated landings, the 95% ellipse, a wind arrow and a
   scale bar.
 - **Sites**: editable. The CRMRC field (Maquam Shore Rd, St. Albans, VT) ships as the
-  default, with placeholders flagged. Set the pad from your phone's GPS, and draw hazards
-  (water, roads, tree lines, buildings) on the map.
+  default with the club's usual rails. Set the pad from your phone's GPS or by tapping the
+  map.
 - **Flight log**: logs the prediction before you fly, then records the altimeter apogee and
   where the rocket landed (phone GPS or a tap on the map). It reports the miss along and
   across the wind and suggests tuning factors for the model.
@@ -62,12 +69,12 @@ is SI.
 ## Using it at the field
 
 1. At home, open the app, import your `.ork` (saved **with simulation data**), and set up
-   the site: pad location, field elevation, waiver, rails and hazards.
+   check the site: pad location, field elevation, waiver and rails.
 2. On the Planner, pick the rocket, simulation, site and rail. The forecast loads on its own.
 3. On your phone, open the same URL and choose **Add to Home Screen**. Your rockets and
    sites live in each browser separately. To move them, use **Rockets → Backup → Export** on
    one device and **Restore** on the other.
-4. At the pad, enter the wind you measure under **Field wind**. Check the verdict, the map
+4. At the pad, type the wind you measure over the forecast value under **Weather**. Check the verdict, the map
    and the reasons, and press **Log this flight** before you launch.
 5. After recovery, open **Flights**, tap **I'm at the landing spot: use my GPS**, and
    enter the altimeter apogee.
@@ -106,10 +113,6 @@ On the **Sites** page:
 3. Field elevation (ft MSL), magnetic declination (east positive, so Vermont is −14), waiver
    ceiling (AGL or MSL) and time zone.
 4. **Rails**: name and length of each rail at the field.
-5. **Hazards**: add one per kind (water, road, tree line, building, power line, other), pick
-   it, and draw it. Draw water as an **area**, so a landing in it counts as inside. Draw roads
-   and tree lines as **lines**, and buildings as areas or points. One hazard can hold several
-   shapes. Each hazard has a caution distance and a no-go distance.
 
 Sites can also be exported and imported as JSON files (in feet). This is the same format
 as the Python planner's `config/sites/*.json`:
@@ -124,12 +127,7 @@ as the Python planner's `config/sites/*.json`:
   "waiver_reference": "AGL",
   "magnetic_declination_deg": -14,
   "pads": [{ "name": "Pad 1", "lat": 44.83, "lon": -73.15 }],
-  "rails": [{ "name": "8 ft 1010 rail", "length_ft": 8 }],
-  "hazards": { "type": "FeatureCollection", "features": [
-    { "type": "Feature",
-      "geometry": { "type": "LineString", "coordinates": [[-73.151, 44.825], [-73.153, 44.835]] },
-      "properties": { "id": "road", "name": "Route 36", "kind": "road", "warn_ft": 500, "fail_ft": 150 } }
-  ] }
+  "rails": [{ "name": "8 ft 1010 rail", "length_ft": 8 }]
 }
 ```
 
@@ -166,6 +164,7 @@ is compared with OpenRocket's simulated landing point. The target is within ~50 
 | OpenRocket 24.12 bundled examples, full model | 60 | 15.5 ft | 4.8 ft |
 | Same, layer model alone | 60 | 140 ft | — |
 | A private dual-deploy design (not in the repo), full model | 7 | 5.1 ft | — |
+| Its later revision saved by OpenRocket 26.11, full model | 9 | 9.2 ft | — |
 
 - **Hand calculations**: 767.6 ft of drift in a constant wind and 638.0 ft with shear. The
   free fall matches its exact solution, and the main-opening transient (0.538 s) matches.
@@ -187,9 +186,9 @@ accounts, API keys or analytics.
 src/lib/        units, atmosphere, geodesy, wind profile, numerics, random numbers
 src/ork/        .ork loader, parser, data model, flight-data analysis
 src/model/      rail exit, weathercocking, descent, prediction, Monte Carlo, ellipse, validation
-src/weather/    NWS, Open-Meteo, merging, field wind, offline cache
+src/weather/    NWS, Open-Meteo, merging, measured wind, offline cache
 src/checks/     go / no-go checks and thresholds
-src/sites/      sites, hazards and their geometry, the CRMRC default
+src/sites/      sites, pads and rails, the CRMRC default
 src/planner/    the hour-by-hour planner
 src/library/    IndexedDB storage, rocket versions, manual entry, flight log, backup
 src/report/     one-page PDF and its static map
