@@ -23,8 +23,9 @@ import {
   simHasTimeSeries,
   simIsOutdated,
 } from '../../src/ork/models'
+import { analyzeSimulation } from '../../src/ork/flightdata'
 import { parseNumber, parseOrkBytes } from '../../src/ork/parser'
-import { DRAGO_PATH, EXAMPLE_PATHS, HAVE_DRAGO, LEGACY_XML, drago, dual, enc, minimalXml, parseFile, xmlParser } from '../fixtures'
+import { DRAGO26_PATH, DRAGO_PATH, DUAL_PATH, EXAMPLE_PATHS, HAVE_DRAGO, HAVE_DRAGO26, LEGACY_XML, drago, dual, enc, innerXml, makeZip, minimalXml, parseFile, xmlParser } from '../fixtures'
 import { near } from '../helpers'
 
 const parseText = (xml: string, filename?: string) => parseOrkBytes(enc(xml), filename, xmlParser)
@@ -199,6 +200,100 @@ describe("OpenRocket's bundled examples", () => {
         expect(branchHas(mainBranch(sim)!, 'altitude')).toBe(true)
       }
     }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// OpenRocket 26.x: columns named by snake_case key instead of display name
+// ---------------------------------------------------------------------------
+
+/**
+ * The column list OpenRocket 26.11 wrote for a sim with the same 58 columns, in the same
+ * order, as the 24.12 example below, copied from a real 26.11 file. Columns we don't use
+ * (roll rate, Reynolds number...) are here too so the whole list lines up.
+ */
+const OR26_KEYS =
+  'time,altitude,altitude_above_sea,velocity_z,velocity_total,acceleration_z,acceleration_total,position_x,position_y,position_xy,' +
+  'position_direction,velocity_xy,acceleration_xy,latitude,longitude,aoa,roll_rate,pitch_rate,yaw_rate,orientation_theta,orientation_phi,' +
+  'mass,motor_mass,longitudinal_inertia,rotational_inertia,gravity,cp_location,cg_location,stability,thrust_force,thrust_weight_ratio,' +
+  'drag_force,drag_coeff,friction_drag_coeff,pressure_drag_coeff,base_drag_coeff,axial_drag_coeff,normal_force_coeff,pitch_moment_coeff,' +
+  'yaw_moment_coeff,side_force_coeff,roll_moment_coeff,roll_forcing_coeff,roll_damping_coeff,pitch_damping_moment_coeff,wind_velocity,' +
+  'wind_direction,air_temperature,air_pressure,air_density,speed_of_sound,mach_number,reynolds_number,reference_length,reference_area,' +
+  'time_step,computation_time,coriolis_acceleration'
+
+/** The dual-deploy example with every data column renamed the way OpenRocket 26.x names it. */
+async function dualAsOr26(): Promise<Uint8Array> {
+  let xml = new TextDecoder().decode(await innerXml(DUAL_PATH))
+  let renamed = 0
+  xml = xml.replace(/(<databranch [^>]*types=")([^"]*)(")/g, (_m, a: string, types: string, b: string) => {
+    expect(types.split(',')).toHaveLength(58)
+    renamed++
+    return a + OR26_KEYS + b
+  })
+  expect(renamed).toBeGreaterThan(0)
+  xml = xml.replace('creator="OpenRocket 24.12"', 'creator="OpenRocket 26.11"').replace(/<openrocket version="[^"]*"/, '<openrocket version="1.11"')
+  return makeZip(xml)
+}
+
+describe('OpenRocket 26.x column names', () => {
+  it('reads the same time series as the display-name columns', async () => {
+    const old = await dual()
+    const neu = await parseOrkBytes(await dualAsOr26(), 'dual26.ork', xmlParser)
+    expect(neu.fileVersion).toBe('1.11')
+    expect(neu.simulations).toHaveLength(old.simulations.length)
+    for (const [i, sim] of neu.simulations.entries()) {
+      const a = mainBranch(old.simulations[i])!
+      const b = mainBranch(sim)!
+      expect(simHasTimeSeries(sim), sim.name).toBe(true)
+      expect(Object.keys(b.columns).sort(), sim.name).toEqual(Object.keys(a.columns).sort())
+      for (const key of Object.keys(a.columns)) expect(Array.from(b.columns[key]), `${sim.name} ${key}`).toEqual(Array.from(a.columns[key]))
+      expect(b.unmapped).toHaveLength(a.unmapped.length)
+    }
+    expect(neu.issues.some((i) => i.message.includes('Only summary values'))).toBe(false)
+  })
+
+  it('gives the same weight, rail exit, descent and landing', async () => {
+    const old = await dual()
+    const neu = await parseOrkBytes(await dualAsOr26(), 'dual26.ork', xmlParser)
+    for (const [i, sim] of neu.simulations.entries()) {
+      const a = analyzeSimulation(old, old.simulations[i])
+      const b = analyzeSimulation(neu, sim)
+      expect(b.hasTimeSeries).toBe(true)
+      expect(b.launchMassKg).toBe(a.launchMassKg)
+      expect(b.launchMassKg).toBeGreaterThan(0)
+      expect(b.railExitVelocityMs).toBe(a.railExitVelocityMs)
+      expect(b.landingEastM).toBe(a.landingEastM)
+      expect(b.landingNorthM).toBe(a.landingNorthM)
+      expect(b.descentPhases.map((p) => p.betaM2Kg)).toEqual(a.descentPhases.map((p) => p.betaM2Kg))
+      expect(b.weathercock).toEqual(a.weathercock)
+    }
+  })
+})
+
+describe.skipIf(!HAVE_DRAGO26)('Drago 3 XL saved by OpenRocket 26.11 (private file)', () => {
+  it('reads every simulation with its time series', async () => {
+    const d = await parseFile(DRAGO26_PATH)
+    expect(d.openrocketVersion).toBe('OpenRocket 26.11.beta.01')
+    expect(d.fileVersion).toBe('1.11')
+    expect(d.simulations).toHaveLength(9)
+    for (const sim of d.simulations) {
+      expect(simHasTimeSeries(sim), sim.name).toBe(true)
+      for (const key of ['time', 'altitude', 'vz', 'az', 'east', 'north', 'mass', 'stability_cal', 'wind_speed', 'air_density']) {
+        expect(branchHas(mainBranch(sim)!, key), `${sim.name} ${key}`).toBe(true)
+      }
+    }
+    expect(d.issues.some((i) => i.message.includes('Only summary values'))).toBe(false)
+  })
+
+  it('reads the weight and rail exit of the L2 cert flight', async () => {
+    const d = await parseFile(DRAGO26_PATH)
+    const a = analyzeSimulation(d, designSimulation(d, 'L2 cert flight')!)
+    near(a.launchMassKg!, 8.369, { abs: 0.002 }) // 18.45 lb on the pad
+    near(a.openrocket!.railExitVelocityMs!, 9.206573) // OpenRocket's own number: 29.7 ft/s off a 1 m rail
+    // Ours is the speed exactly at the rail's end; OpenRocket reads it one time step later.
+    expect(a.railExitVelocityMs!).toBeLessThan(a.openrocket!.railExitVelocityMs!)
+    near(a.railExitVelocityMs!, 9.2066, { rel: 0.02 })
+    near(a.apogeeM!, 2259.76, { abs: 0.5 })
   })
 })
 

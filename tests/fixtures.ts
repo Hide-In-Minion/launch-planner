@@ -23,6 +23,9 @@ export const DUAL_PATH = join(EXAMPLE_DIR, 'Dual parachute deployment.ork')
  */
 export const DRAGO_PATH = join(ORK_DIR, 'private', 'drago_3_xl.ork')
 export const HAVE_DRAGO = existsSync(DRAGO_PATH)
+/** A later revision of the same design, saved by OpenRocket 26.11 (file format 1.11). Also private. */
+export const DRAGO26_PATH = join(ORK_DIR, 'private', 'drago_3_xl_or26.ork')
+export const HAVE_DRAGO26 = existsSync(DRAGO26_PATH)
 
 const { window } = new JSDOM('')
 /** The browser's DOMParser, supplied by jsdom so the parser tests can run in Node. */

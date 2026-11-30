@@ -18,7 +18,8 @@
  *   - 24.12 stores both an average wind (`<wind model="average">`) and a multi-level
  *     wind (`<wind model="multilevel">`). `<windmodeltype>` says which one the
  *     simulation used.
- *   - Time-series columns are named by English display name. See COLUMN_ALIASES.
+ *   - Time-series columns are named by English display name up to 24.12, and by a
+ *     snake_case key from 26.x (file format 1.11). See COLUMN_ALIASES.
  */
 
 import { loadOrkBytes, OrkFormatError } from './loader'
@@ -471,7 +472,7 @@ function parseSimulation(el: Element, issues: Issue[]): Simulation {
     issues.push({
       severity: 'warning',
       field: where,
-      message: 'OpenRocket marked this simulation out of date (the design changed after it ran). Re-run it in OpenRocket and save.',
+      message: `'${sim.name}' is marked out of date in OpenRocket (the design changed after it ran). Re-run it in OpenRocket and save.`,
     })
   }
   if (!flight) {
@@ -482,9 +483,10 @@ function parseSimulation(el: Element, issues: Issue[]): Simulation {
     })
   } else if (!simHasTimeSeries(sim)) {
     issues.push({
-      severity: 'warning',
+      severity: 'info',
       field: where,
-      message: 'Only summary values were saved (no time series), so descent rates will be estimated. Save with all simulation data.',
+      message:
+        "Only summary values were saved (no time series). The planner works from OpenRocket's numbers (apogee, rail exit, ground-hit speed); saving with all simulation data adds measured descent rates, stability and weathercocking.",
     })
   } else {
     const b = mainBranch(sim)!

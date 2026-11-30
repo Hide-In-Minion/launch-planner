@@ -259,47 +259,48 @@ export interface FlightSummary {
 }
 
 /**
- * Canonical column keys → OpenRocket display names (several where versions differ).
- * OpenRocket stores time-series columns by their English display name, not a key, so
- * this table is how the parser finds them.
+ * Canonical column keys → the names OpenRocket gives its time-series columns.
+ * Up to 24.12 (file format 1.10) a column is named by its English display name
+ * ("Vertical velocity"); from 26.x (format 1.11) by a snake_case key ("velocity_z").
+ * Both name the same quantity in the same SI unit, so each key lists every spelling.
  */
 export const COLUMN_ALIASES: Record<string, string[]> = {
-  time: ['Time'],
-  altitude: ['Altitude'],
-  altitude_asl: ['Altitude above sea level'],
-  vz: ['Vertical velocity'],
-  v_total: ['Total velocity'],
-  az: ['Vertical acceleration'],
-  a_total: ['Total acceleration'],
+  time: ['Time', 'time'],
+  altitude: ['Altitude', 'altitude'],
+  altitude_asl: ['Altitude above sea level', 'altitude_above_sea'],
+  vz: ['Vertical velocity', 'velocity_z'],
+  v_total: ['Total velocity', 'velocity_total'],
+  az: ['Vertical acceleration', 'acceleration_z'],
+  a_total: ['Total acceleration', 'acceleration_total'],
   // Before OpenRocket 15.03 the horizontal axes were wind-relative ("upwind").
-  east: ['Position East of launch', 'Position upwind'],
-  north: ['Position North of launch', 'Position parallel to wind'],
-  lateral_distance: ['Lateral distance'],
-  lateral_direction: ['Lateral direction'],
-  lateral_velocity: ['Lateral velocity'],
-  latitude: ['Latitude'],
-  longitude: ['Longitude'],
-  aoa: ['Angle of attack'],
-  zenith: ['Vertical orientation (zenith)'],
-  azimuth: ['Lateral orientation (azimuth)'],
-  mass: ['Mass'],
-  motor_mass: ['Motor mass', 'Propellant mass'],
-  gravity: ['Gravitational acceleration'],
-  cp: ['CP location'],
-  cg: ['CG location'],
-  stability_cal: ['Stability margin calibers', 'Stability margin'],
-  thrust: ['Thrust'],
-  drag_force: ['Drag force'],
-  drag_coefficient: ['Drag coefficient'],
-  wind_speed: ['Wind velocity', 'Wind speed'],
-  wind_direction: ['Wind direction'],
-  air_temperature: ['Air temperature'],
-  air_pressure: ['Air pressure'],
-  air_density: ['Air density'],
-  speed_of_sound: ['Speed of sound'],
-  mach: ['Mach number'],
-  ref_length: ['Reference length'],
-  ref_area: ['Reference area'],
+  east: ['Position East of launch', 'Position upwind', 'position_x'],
+  north: ['Position North of launch', 'Position parallel to wind', 'position_y'],
+  lateral_distance: ['Lateral distance', 'position_xy'],
+  lateral_direction: ['Lateral direction', 'position_direction'],
+  lateral_velocity: ['Lateral velocity', 'velocity_xy'],
+  latitude: ['Latitude', 'latitude'],
+  longitude: ['Longitude', 'longitude'],
+  aoa: ['Angle of attack', 'aoa'],
+  zenith: ['Vertical orientation (zenith)', 'orientation_theta'],
+  azimuth: ['Lateral orientation (azimuth)', 'orientation_phi'],
+  mass: ['Mass', 'mass'],
+  motor_mass: ['Motor mass', 'Propellant mass', 'motor_mass'],
+  gravity: ['Gravitational acceleration', 'gravity'],
+  cp: ['CP location', 'cp_location'],
+  cg: ['CG location', 'cg_location'],
+  stability_cal: ['Stability margin calibers', 'Stability margin', 'stability'],
+  thrust: ['Thrust', 'thrust_force'],
+  drag_force: ['Drag force', 'drag_force'],
+  drag_coefficient: ['Drag coefficient', 'drag_coeff'],
+  wind_speed: ['Wind velocity', 'Wind speed', 'wind_velocity'],
+  wind_direction: ['Wind direction', 'wind_direction'],
+  air_temperature: ['Air temperature', 'air_temperature'],
+  air_pressure: ['Air pressure', 'air_pressure'],
+  air_density: ['Air density', 'air_density'],
+  speed_of_sound: ['Speed of sound', 'speed_of_sound'],
+  mach: ['Mach number', 'mach_number'],
+  ref_length: ['Reference length', 'reference_length'],
+  ref_area: ['Reference area', 'reference_area'],
 }
 
 /** One stage's time series from a saved simulation. */

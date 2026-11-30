@@ -12,7 +12,7 @@ import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { mToFt } from '../../src/lib/units'
 import { compareWithOpenRocket, TARGET_MISS_M, type ValidationRow } from '../../src/model/validation'
-import { DRAGO_PATH, DUAL_PATH, EXAMPLE_PATHS, FIXTURES, HAVE_DRAGO, design } from '../fixtures'
+import { DRAGO26_PATH, DRAGO_PATH, DUAL_PATH, EXAMPLE_PATHS, FIXTURES, HAVE_DRAGO, HAVE_DRAGO26, design } from '../fixtures'
 import { near } from '../helpers'
 
 interface Ref {
@@ -31,7 +31,7 @@ async function rows(path: string): Promise<ValidationRow[]> {
   })
 }
 
-const PATHS = [...(HAVE_DRAGO ? [DRAGO_PATH] : []), ...EXAMPLE_PATHS]
+const PATHS = [...(HAVE_DRAGO ? [DRAGO_PATH] : []), ...(HAVE_DRAGO26 ? [DRAGO26_PATH] : []), ...EXAMPLE_PATHS]
 
 describe('landing within 50 ft of OpenRocket', () => {
   it.each(PATHS.map((p) => [basename(p, '.ork'), p]))('%s', async (_stem, path) => {
@@ -64,6 +64,14 @@ describe.skipIf(!HAVE_DRAGO)('Drago 3 XL (private file)', () => {
     const r = await rows(DRAGO_PATH)
     expect(r.filter((x) => x.layerMissM > TARGET_MISS_M)).toHaveLength(6)
     expect(r.every((x) => x.fullMissM < x.layerMissM)).toBe(true)
+  })
+})
+
+describe.skipIf(!HAVE_DRAGO26)('Drago 3 XL saved by OpenRocket 26.11 (private file)', () => {
+  it('lands all nine sims within 10 ft', async () => {
+    const r = await rows(DRAGO26_PATH)
+    expect(r).toHaveLength(9)
+    for (const row of r) expect(mToFt(row.fullMissM), row.simulation).toBeLessThan(10)
   })
 })
 

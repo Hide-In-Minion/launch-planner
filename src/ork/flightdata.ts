@@ -30,10 +30,10 @@
  * 0.05 %, so it is OpenRocket's own drag model, measured.
  */
 
-import { Atmosphere, G0 } from '../lib/atmosphere'
+import { Atmosphere, G0, isaAtElevation, R_AIR } from '../lib/atmosphere'
 import { windFromVector, windVector } from '../lib/geo'
 import { deg2rad, gradient, interp, mean, median, mod, nanargmax, nanmax, nanmean, nanmin, percentile, rad2deg } from '../lib/num'
-import { FT_PER_M } from '../lib/units'
+import { FT_PER_M, msToFps } from '../lib/units'
 import { WindProfile, type WindProfileData } from '../lib/wind'
 import {
   cdAreaM2,
@@ -46,6 +46,7 @@ import {
   simIsOutdated,
   type DeploySettings,
   type FlightEvent,
+  type FlightSummary,
   type Issue,
   type RecoveryDevice,
   type RocketDesign,
@@ -122,6 +123,8 @@ export interface SimAnalysis {
   simName: string
   configId: string | null
   hasTimeSeries: boolean
+  /** OpenRocket's own summary numbers for this sim, as it reports them (null if not saved). */
+  openrocket: FlightSummary | null
   apogeeM: number | null
   apogeeTimeS: number | null
   maxVelocityMs: number | null
@@ -152,6 +155,9 @@ export interface SimAnalysis {
   landingNorthM: number | null
   /** OpenRocket's time from apogee to touchdown. */
   descentTimeS: number | null
+  /** Weight on the pad, motor included (the sim's first mass sample). */
+  launchMassKg: number | null
+  /** Mass when the first recovery device opens (motor burnt out). */
   descentMassKg: number | null
   launchAltitudeM: number
   /** Mean gravitational acceleration the sim used (OpenRocket varies it with latitude). */
@@ -181,6 +187,7 @@ export function blankAnalysis(simName: string, configId: string | null): SimAnal
     simName,
     configId,
     hasTimeSeries: false,
+    openrocket: null,
     apogeeM: null,
     apogeeTimeS: null,
     maxVelocityMs: null,
@@ -208,6 +215,7 @@ export function blankAnalysis(simName: string, configId: string | null): SimAnal
     landingEastM: null,
     landingNorthM: null,
     descentTimeS: null,
+    launchMassKg: null,
     descentMassKg: null,
     launchAltitudeM: 0,
     gravityMs2: G0,
@@ -270,6 +278,7 @@ export function analyzeSimulation(design: RocketDesign, sim: Simulation): SimAna
   a.railLengthM = sim.conditions.railLengthM
   a.launchAltitudeM = sim.conditions.launchAltitudeM ?? 0
   if (s) {
+    a.openrocket = { ...s }
     a.apogeeM = s.maxAltitudeM
     a.apogeeTimeS = s.timeToApogeeS
     a.maxVelocityMs = s.maxVelocityMs
@@ -284,12 +293,16 @@ export function analyzeSimulation(design: RocketDesign, sim: Simulation): SimAna
 
   const b = mainBranch(sim)
   if (!b || (b.columns.time?.length ?? 0) < 3 || !['time', 'altitude', 'vz'].every((k) => k in b.columns)) {
+    const profile = simulationWindProfile(sim)
+    a.windProfile = profile?.toData() ?? null
+    a.descentMassKg = massFromGroundHit(design, sim, a, profile)
     a.issues.push({
-      severity: 'warning',
+      severity: 'info',
       field: where,
-      message: 'No usable time series; only summary values are available. Descent rates will be estimated from chute size.',
+      message: a.descentMassKg
+        ? `No time series saved, so this uses OpenRocket's summary numbers: descent rates follow from its ${Math.round(msToFps(a.groundHitVelocityMs!))} ft/s ground hit and the chute sizes.`
+        : 'No time series saved and no ground-hit speed to work from; descent rates need the weight under the chutes (Rockets page).',
     })
-    a.windProfile = simulationWindProfile(sim)?.toData() ?? null
     return a
   }
   a.hasTimeSeries = true
@@ -377,6 +390,10 @@ export function analyzeSimulation(design: RocketDesign, sim: Simulation): SimAna
   if (groups.length && groups[0].t0 > tApogee + 0.1) {
     const body = betaSamples(ctx, tApogee, groups[0].t0, windE, windN)
     if (body.beta.length >= 3) a.predeployBetaM2Kg = median(body.beta)
+  }
+  if (mass) {
+    const m0 = Array.prototype.find.call(mass, (m: number) => Number.isFinite(m) && m > 0) as number | undefined
+    a.launchMassKg = m0 ?? null
   }
   if (groups.length && mass) a.descentMassKg = at(groups[0].t0, mass)
   if (a.groundHitVelocityMs === null) a.groundHitVelocityMs = Math.abs(at(tGround, vTot))
@@ -707,6 +724,35 @@ function calibrate(
 // ---------------------------------------------------------------------------
 // Fallback when there's no usable simulation
 // ---------------------------------------------------------------------------
+
+/**
+ * Weight under the chutes from OpenRocket's summary alone (no time series saved).
+ *
+ * Under canopy OpenRocket's drag is Σ(Cd·A) of what's open, so at a steady touchdown
+ *
+ *     m·g = ½·ρ·v_z²·Σ(Cd·A)   ⇒   m = ρ·v_z²·Σ(Cd·A) / (2g)
+ *
+ * where v_z = √(v_hit² − W²): the reported ground-hit speed includes drifting with the
+ * surface wind W. Every device that opened on the way down counts (an altitude deploy at
+ * or above apogee never opens). null when a size or Cd is missing.
+ */
+export function massFromGroundHit(design: RocketDesign, sim: Simulation, a: SimAnalysis, profile: WindProfile | null): number | null {
+  const vHit = a.groundHitVelocityMs
+  if (!vHit || vHit <= 0) return null
+  const cfg = sim.conditions.configId
+  const open = design.recoveryDevices.filter((d) => {
+    const ds = deployFor(d, cfg)
+    if (d.stageIndex !== 0 || ds.event === 'never') return false
+    return !(ds.event === 'altitude' && a.apogeeM !== null && (ds.altitudeM ?? 0) >= a.apogeeM)
+  })
+  const cda = open.map(cdAreaM2)
+  if (!open.length || cda.some((x) => x === null)) return null
+  const w = profile ? profile.speedDirectionAt(0)[0] : 0
+  const vz = vHit > w ? Math.sqrt(vHit * vHit - w * w) : vHit
+  const [tK, pPa] = isaAtElevation(a.launchAltitudeM)
+  const rho = pPa / (R_AIR * tK)
+  return (rho * vz * vz * (cda as number[]).reduce((x, y) => x + y, 0)) / (2 * G0)
+}
 
 /**
  * Descent phases from chute size, Cd and mass alone (Source 'estimate').
