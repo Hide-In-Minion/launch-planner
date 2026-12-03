@@ -1,6 +1,6 @@
 # HPR Launch Planner (web)
 
-**Live app: https://hide-in-minion.github.io/launch-planner/**
+**Live app: https://hayd-wong.github.io/launch-planner/**
 
 A launch-day planning tool for high-power rocket flights that runs entirely in your
 browser, on a laptop at home or a phone at the field. Import your OpenRocket design,
@@ -12,7 +12,7 @@ and runs the go / no-go checks.
 > codes, the site's waiver, or your own judgment at the pad.
 
 This is the static-site version of
-[hpr-launch-planner](https://github.com/Hide-In-Minion/hpr-launch-planner) (Python /
+[hpr-launch-planner](https://github.com/Hayd-Wong/hpr-launch-planner) (Python /
 Streamlit). The physics is a line-by-line port and gives the same numbers.
 
 ## What it does
